@@ -34,6 +34,8 @@ export interface ICreatePostForm {
   name?: string;
   posts?: ICreatePost[];
   multiposts?: ICreatePost[];
+  /** Общий комментарий для всех каналов — сшивается с комментарием каждого поста при отправке */
+  commonComment?: string;
   selectedMultiPostId?: string | null;
   datetime: ICreateDate;
   isMultiPost: boolean;

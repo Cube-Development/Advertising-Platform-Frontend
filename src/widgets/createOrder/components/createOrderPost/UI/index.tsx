@@ -1,10 +1,15 @@
 import { platformTypesStr } from "@entities/platform";
 import {
   CreatePostFormData,
+  findCommonComment,
+  hasTooLongMergedComment,
   ICreatePostForm,
   IManagerOrderPost,
   IPostChannel,
   POST,
+  withCommonComment,
+  withCommonCommentPreview,
+  withoutCommonComment,
 } from "@entities/project";
 import {
   AddFiles,
@@ -30,10 +35,11 @@ import {
 import { ICreateOrderBlur } from "@widgets/createOrder/model";
 import clsx from "clsx";
 import { Loader, X } from "lucide-react";
-import { FC, useEffect, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import { UseFormGetValues, UseFormSetValue } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import {
+  CommonComment,
   MultiPostsList,
   PlatformFilter,
   PostSourceTabs,
@@ -95,9 +101,22 @@ export const CreateOrderPost: FC<CreateOrderPostProps> = ({
 
   const PLATFORM_IDS = getPlatformIds(cards);
   const PLATFORM_FORMATS = getPostFormats(cards);
+  // Общий комментарий имеет смысл, когда каналов несколько. Если он уже есть
+  // (например, каналы удалили до одного) — поле тоже видно, чтобы его можно
+  // было поправить или стереть: скрытый общий иначе уходил бы на бэк
+  const showCommonComment =
+    cards.length > 1 || !!formState.commonComment?.trim();
+  const dataClassName = clsx(styles.data, {
+    [styles.not_multi]: !formState.isMultiPost,
+  });
   const POST_TYPE = formState?.selectedMultiPostId
     ? CreatePostFormData.multiposts
     : CreatePostFormData.posts;
+
+  // Превью показывает комментарий так, как он уйдёт блогеру: свой + общий.
+  // Сама форма остаётся раздельной — редактор, комментарий канала и шаблоны
+  // работают с сырым formState.
+  const previewFormState = withCommonCommentPreview(formState);
 
   useEffect(() => {
     setValue("posts", getFormUniversalPost(cards));
@@ -121,26 +140,70 @@ export const CreateOrderPost: FC<CreateOrderPostProps> = ({
       skip: !formState?.posts?.length || !posts?.length,
     });
 
+  // При отправке общий комментарий пришивается к каждому посту после «----».
+  // Здесь находим его обратно в постах с бэка: тот же текст после разделителя
+  // у всех постов — это общий комментарий, всё выше — свой комментарий канала
+  const backendCommonComment = useMemo(
+    () => findCommonComment(posts.map((post) => post.comment)),
+    [posts],
+  );
+
+  useEffect(() => {
+    // Не перетираем то, что пользователь уже ввёл в поле сам
+    if (backendCommonComment && !getValues("commonComment")) {
+      setValue("commonComment", backendCommonComment);
+    }
+  }, [backendCommonComment]);
+
   useEffect(() => {
     setValue("isDownloadPosts", isLoadingUniversal);
 
     if (universalPosts?.length) {
-      setValue("posts", universalPosts);
+      setValue(
+        "posts",
+        withoutCommonComment(universalPosts, backendCommonComment),
+      );
     }
-  }, [isLoadingUniversal, universalPosts]);
+  }, [isLoadingUniversal, universalPosts, backendCommonComment]);
 
   useEffect(() => {
     setValue("isDownloadPosts", isLoadingUnique);
     setValue("isMultiPost", isMultiPost);
 
     if (uniquePosts?.length) {
-      setValue("multiposts", uniquePosts);
+      setValue(
+        "multiposts",
+        withoutCommonComment(uniquePosts, backendCommonComment),
+      );
     }
-  }, [isLoadingUnique, uniquePosts, isMultiPost]);
+  }, [isLoadingUnique, uniquePosts, isMultiPost, backendCommonComment]);
 
   const handleCheckPosts = async () => {
+    const { commonComment } = formState;
+    const activePosts = formState.isMultiPost
+      ? formState.multiposts
+      : formState.posts;
+
+    // Свой комментарий + общий отправятся одним полем — он не должен превысить лимит
+    if (
+      hasTooLongMergedComment(activePosts, commonComment, POST.COMMENT_LENGTH)
+    ) {
+      toast({
+        variant: "warning",
+        title: t("toasts.create_order.post.common_comment_too_long", {
+          max: POST.COMMENT_LENGTH,
+        }),
+      });
+      return;
+    }
+
+    // Общий комментарий тоже наполняет пост (для сайта комментарий — это ТЗ)
     const isValid = checkPosts(
-      formState,
+      {
+        ...formState,
+        posts: withCommonComment(formState.posts, commonComment),
+        multiposts: withCommonComment(formState.multiposts, commonComment),
+      },
       setValue,
       onChangeBlur,
       PLATFORM_IDS,
@@ -185,9 +248,7 @@ export const CreateOrderPost: FC<CreateOrderPostProps> = ({
               setValue={setValue}
               formats={PLATFORM_FORMATS}
             />
-            <div
-              className={`${styles.data} ${!formState.isMultiPost && styles.not_multi}`}
-            >
+            <div className={dataClassName}>
               {formState.isMultiPost && (
                 <MultiPostsList
                   platform={formState.platformFilter?.id}
@@ -290,10 +351,12 @@ export const CreateOrderPost: FC<CreateOrderPostProps> = ({
                     formState={formState}
                   />
                 )}
-                <RenderDisplay formState={formState} />
-                <div className={styles.continue}>
-                  <ContinueOrder onClick={handleCheckPosts} />
-                </div>
+                <RenderDisplay formState={previewFormState} />
+                {!showCommonComment && (
+                  <div className={styles.continue}>
+                    <ContinueOrder onClick={handleCheckPosts} />
+                  </div>
+                )}
               </div>
               <div className={styles.continue_mobile}>
                 {!isSite && (
@@ -347,15 +410,32 @@ export const CreateOrderPost: FC<CreateOrderPostProps> = ({
                           className={`w-[30px] rounded-full p-2 bg-white cursor-pointer text-black`}
                         />
                       </AlertDialogAction>
-                      <RenderDisplay formState={formState} />
+                      <RenderDisplay formState={previewFormState} />
                     </div>
                   </AlertDialogContent>
                 </AlertDialog>
               </div>
-              <div className={styles.continue_mobile}>
-                <ContinueOrder onClick={handleCheckPosts} />
-              </div>
+              {!showCommonComment && (
+                <div className={styles.continue_mobile}>
+                  <ContinueOrder onClick={handleCheckPosts} />
+                </div>
+              )}
             </div>
+            {showCommonComment && (
+              // Та же сетка колонок, что у блока поста: общий комментарий — на
+              // всю ширину, «Продолжить» под ним в колонке превью
+              <div className={clsx(dataClassName, styles.footer)}>
+                <div className={styles.footer__comment}>
+                  <CommonComment
+                    value={formState.commonComment}
+                    setValue={setValue}
+                  />
+                </div>
+                <div className={styles.footer__continue}>
+                  <ContinueOrder onClick={handleCheckPosts} />
+                </div>
+              </div>
+            )}
           </div>
         </div>
       </div>

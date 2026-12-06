@@ -2,6 +2,7 @@ import {
   getMultipostGroupKey,
   ICreatePost,
   ICreatePostForm,
+  mergeCommonComment,
   useCreatePostMutation,
   useCreateUniquePostMutation,
 } from "@entities/project";
@@ -18,11 +19,12 @@ export const useUploadPosts = () => {
     post: ICreatePost,
     projectId: string,
     orderIds: string[],
+    commonComment?: string,
   ) => {
     if (!orderIds.length) return;
     const postReq = {
       files: post.content,
-      comment: post?.comment,
+      comment: mergeCommonComment(post?.comment, commonComment),
       project_id: projectId,
       orders: orderIds,
     };
@@ -36,11 +38,15 @@ export const useUploadPosts = () => {
       });
   };
 
-  const handleCreatePost = (post: ICreatePost, projectId: string) => {
+  const handleCreatePost = (
+    post: ICreatePost,
+    projectId: string,
+    commonComment?: string,
+  ) => {
     if (!!post?.post_type) {
       const postReq = {
         files: post.content,
-        comment: post?.comment,
+        comment: mergeCommonComment(post?.comment, commonComment),
         project_id: projectId,
         post_type: post?.post_type,
       };
@@ -58,6 +64,9 @@ export const useUploadPosts = () => {
   const uploadPosts = async (formData: ICreatePostForm, projectId: string) => {
     const isMulti = formData?.isMultiPost && formData?.multiposts;
     const posts = isMulti ? formData.multiposts! : formData.posts!;
+    // Общий комментарий РК хранится в форме отдельно и сшивается со своим
+    // комментарием поста только здесь, при отправке
+    const commonComment = formData?.commonComment;
 
     if (isMulti) {
       const byGroup = new Map<
@@ -79,14 +88,16 @@ export const useUploadPosts = () => {
       }
       await Promise.all(
         [...byGroup.values()].map(({ post, orderIds }) =>
-          handleCreateUniquePost(post, projectId, orderIds),
+          handleCreateUniquePost(post, projectId, orderIds, commonComment),
         ),
       );
       return;
     }
 
     await Promise.all(
-      posts.map(async (post) => handleCreatePost(post, projectId)),
+      posts.map(async (post) =>
+        handleCreatePost(post, projectId, commonComment),
+      ),
     );
   };
 

@@ -15,6 +15,9 @@
   }
 
   &__text {
+    // Сохраняем переносы строк комментария (свой | ---- | общий)
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
     color: #dddddd;
   }
 }

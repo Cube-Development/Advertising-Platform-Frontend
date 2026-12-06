@@ -4,3 +4,4 @@ export * from "./tabs";
 export * from "./typeRenderEditor";
 export * from "./templatePostsDialog";
 export * from "./telegramCollectNotice";
+export * from "./commonComment";

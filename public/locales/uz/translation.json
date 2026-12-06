@@ -2698,6 +2698,11 @@
         "text": "Faylni shu yerga sudrab olib keling",
         "span": "yoki",
         "choose": "Faylni tanlang"
+      },
+      "common_comment": {
+        "title": "Barcha kanallar uchun umumiy izoh",
+        "hint": "Yuborishda har bir kanal izohining oxiriga qo'shiladi. Kanalning o'z izohi yuqorida saqlanadi.",
+        "placeholder": "Masalan: post oxirida promokodni ko'rsating"
       }
     },
     "generation": {
@@ -3590,7 +3595,8 @@
         "success": "Post muvaffaqiyatli yaratildi",
         "error": "Post yaratishda xatolik",
         "empty_error": "Barcha postlarni to'ldiring",
-        "text_max_length": "Matnning maksimal uzunligi — {{max}} belgi"
+        "text_max_length": "Matnning maksimal uzunligi — {{max}} belgi",
+        "common_comment_too_long": "Kanal izohi umumiy izoh bilan birga {{max}} belgidan oshadi — ulardan birini qisqartiring"
       },
       "prices": {
         "error": "Buyurtmalarga narxlarni yaratishda xatolik",

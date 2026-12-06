@@ -18,6 +18,7 @@ export const useCreateOrderForm = ({
     useForm<ICreatePostForm>({
       defaultValues: {
         posts: [],
+        commonComment: "",
         datetime: { project_id: projectId, orders: [] },
         isMultiPost: false,
         isDownloadPosts: false,

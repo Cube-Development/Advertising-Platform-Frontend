@@ -133,6 +133,9 @@
       .comment {
         padding-right: 10px;
         span {
+          // Сохраняем переносы строк комментария (свой | ---- | общий)
+          white-space: pre-wrap;
+          overflow-wrap: anywhere;
           color: var(--Personal-colors-black);
           font-size: 12px;
           font-style: normal;

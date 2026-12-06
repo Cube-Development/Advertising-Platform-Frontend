@@ -2698,6 +2698,11 @@
         "text": "Drag and drop a file here",
         "span": "or",
         "choose": "Choose a file"
+      },
+      "common_comment": {
+        "title": "Common comment for all channels",
+        "hint": "On submit it is added to the end of every channel's comment. The channel's own comment stays above it.",
+        "placeholder": "For example: mention the promo code at the end of the post"
       }
     },
     "generation": {
@@ -3590,7 +3595,8 @@
         "success": "Post successfully created",
         "error": "Error creating post",
         "empty_error": "Fill in all posts",
-        "text_max_length": "Maximum text length is {{max}} characters"
+        "text_max_length": "Maximum text length is {{max}} characters",
+        "common_comment_too_long": "A channel comment together with the common comment exceeds {{max}} characters — shorten one of them"
       },
       "prices": {
         "error": "Error creating prices for orders",

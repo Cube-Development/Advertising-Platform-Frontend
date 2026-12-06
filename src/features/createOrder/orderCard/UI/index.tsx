@@ -18,6 +18,7 @@ import {
   IPostChannel,
   TimeListProps,
   platformToIcon,
+  withCommonCommentPreview,
 } from "@entities/project";
 import {
   getCardData,
@@ -65,6 +66,9 @@ export const OrderCard: FC<PostPlatformProps> = ({
   const { t } = useTranslation();
   const screen = useWindowWidth();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
+  // Превью поста канала: комментарий уже сшит с общим комментарием РК —
+  // так, как его получит блогер (форма при этом не меняется)
+  const previewFormState = withCommonCommentPreview(formState);
   // установка начальных даты и времени если они возвращаются
   useEffect(() => {
     const datetime = formState.datetime;
@@ -208,7 +212,7 @@ export const OrderCard: FC<PostPlatformProps> = ({
                     </AlertDialogAction>
                     {card?.platform === platformTypesNum.telegram && (
                       <DisplayTelegram
-                        formState={formState}
+                        formState={previewFormState}
                         platformId={platformTypesNum.telegram}
                         orderId={card?.id}
                       />
@@ -216,7 +220,7 @@ export const OrderCard: FC<PostPlatformProps> = ({
                     {card?.platform === platformTypesNum.instagram &&
                       card?.post_type === PostTypesNum.feed && (
                         <DisplayFeed
-                          formState={formState}
+                          formState={previewFormState}
                           platformId={platformTypesNum.instagram}
                           postType={PostTypesNum.feed}
                           orderId={card?.id}
@@ -225,7 +229,7 @@ export const OrderCard: FC<PostPlatformProps> = ({
                     {card?.platform === platformTypesNum.instagram &&
                       card?.post_type === PostTypesNum.FullHd_vertical && (
                         <DisplayStories
-                          formState={formState}
+                          formState={previewFormState}
                           platformId={platformTypesNum.instagram}
                           postType={PostTypesNum.FullHd_vertical}
                           orderId={card?.id}
@@ -234,7 +238,7 @@ export const OrderCard: FC<PostPlatformProps> = ({
                     {card?.platform === platformTypesNum.youtube &&
                       card?.post_type === PostTypesNum.FullHd_vertical && (
                         <DisplayShorts
-                          formState={formState}
+                          formState={previewFormState}
                           platformId={platformTypesNum.youtube}
                           postType={PostTypesNum.FullHd_vertical}
                           orderId={card?.id}
@@ -243,7 +247,7 @@ export const OrderCard: FC<PostPlatformProps> = ({
                     {card?.platform === platformTypesNum.youtube &&
                       card?.post_type === PostTypesNum.FullHd_horizontal && (
                         <DisplayVideos
-                          formState={formState}
+                          formState={previewFormState}
                           platformId={platformTypesNum.youtube}
                           postType={PostTypesNum.FullHd_horizontal}
                           orderId={card?.id}
