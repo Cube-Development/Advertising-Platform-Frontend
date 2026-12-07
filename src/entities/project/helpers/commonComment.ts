@@ -4,16 +4,43 @@ import type { ICreatePost, ICreatePostForm } from "../types/createPost";
  * Машинная метка начала общего комментария РК в строке комментария поста.
  * Хранится на бэке:
  *   "<свой>\n\n<метка><общий>"   или   "<метка><общий>", если своего нет.
- * Руками её не набрать, поэтому разбор не путает её с текстом пользователя.
+ * Разбор берёт последнюю метку, поэтому тире в своём тексте выше не мешают.
  * Человеку метка никогда не показывается: при выводе вырезается.
  */
-export const COMMON_COMMENT_MARKER =
+export const COMMON_COMMENT_MARKER = "------";
+
+/**
+ * Прежняя метка. На бэк больше не пишется, но проекты, сохранённые с ней,
+ * разбираются так же.
+ */
+export const LEGACY_COMMON_COMMENT_MARKER =
   '<span aria-hidden="true" data-common></span>';
 
-/** Комментарий для показа на экране: метка вырезана */
+/** Последняя метка в строке — новая или прежняя */
+const findMarker = (
+  comment: string,
+): { index: number; length: number } | null => {
+  const found = [COMMON_COMMENT_MARKER, LEGACY_COMMON_COMMENT_MARKER]
+    .map((marker) => ({
+      index: comment.lastIndexOf(marker),
+      length: marker.length,
+    }))
+    .filter(({ index }) => index !== -1)
+    .sort((a, b) => b.index - a.index);
+  return found[0] ?? null;
+};
+
+/** Комментарий для показа на экране: метка общего вырезана, прежние — все */
 export const formatCommentForDisplay = (
   comment: string | null | undefined,
-): string => (comment ?? "").split(COMMON_COMMENT_MARKER).join("");
+): string => {
+  const text = comment ?? "";
+  const marker = findMarker(text);
+  const withoutMarker = marker
+    ? text.slice(0, marker.index) + text.slice(marker.index + marker.length)
+    : text;
+  return withoutMarker.split(LEGACY_COMMON_COMMENT_MARKER).join("");
+};
 
 /**
  * Режет сохранённый комментарий по ПОСЛЕДНЕЙ метке на «свой | общий».
@@ -23,11 +50,11 @@ const splitByMarker = (
   comment: string | null | undefined,
 ): { own: string; common: string } | null => {
   if (!comment) return null;
-  const index = comment.lastIndexOf(COMMON_COMMENT_MARKER);
-  if (index === -1) return null;
-  const common = comment.slice(index + COMMON_COMMENT_MARKER.length).trim();
+  const marker = findMarker(comment);
+  if (!marker) return null;
+  const common = comment.slice(marker.index + marker.length).trim();
   if (!common) return null;
-  return { own: comment.slice(0, index).trimEnd(), common };
+  return { own: comment.slice(0, marker.index).trimEnd(), common };
 };
 
 /** Убирает из своего комментария оставшиеся метки — в форме их быть не должно */

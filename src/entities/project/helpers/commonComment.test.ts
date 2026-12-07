@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { ICreatePostForm } from "../types/createPost";
 import {
   COMMON_COMMENT_MARKER as M,
+  LEGACY_COMMON_COMMENT_MARKER as LEGACY,
   findCommonComment,
   formatCommentForDisplay,
   hasTooLongMergedComment,
@@ -96,6 +97,17 @@ describe("stripCommonComment", () => {
     expect(stripCommonComment(`${M}общий`, "общий")).toBeUndefined();
   });
 
+  it("разбирает проекты с прежней span-меткой", () => {
+    expect(
+      findCommonComment([`свой\n\n${LEGACY}общий`, `${LEGACY}общий`]),
+    ).toBe("общий");
+    expect(stripCommonComment(`свой\n\n${LEGACY}общий`, "общий")).toBe("свой");
+  });
+
+  it("на бэк пишет только тире, без span", () => {
+    expect(mergeCommonComment("свой", "общий")).toBe("свой\n\n------общий");
+  });
+
   it("если общий не распознан — вычищает метку, текст сохраняет", () => {
     expect(stripCommonComment(`свой\n\n${M}старый общий`, undefined)).toBe(
       "свой\n\nстарый общий",
@@ -152,6 +164,9 @@ describe("formatCommentForDisplay", () => {
   it("на экране метки нет: свой, пустая строка, общий", () => {
     expect(formatCommentForDisplay(`свой\n\n${M}общий`)).toBe("свой\n\nобщий");
     expect(formatCommentForDisplay(`${M}общий`)).toBe("общий");
+    expect(formatCommentForDisplay(`свой\n\n${LEGACY}общий`)).toBe(
+      "свой\n\nобщий",
+    );
     expect(formatCommentForDisplay("обычный")).toBe("обычный");
     expect(formatCommentForDisplay(undefined)).toBe("");
   });
