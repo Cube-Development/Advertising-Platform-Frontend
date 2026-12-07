@@ -40,7 +40,7 @@ export const UserDataForm: FC<IUserDataFormProps> = ({}) => {
             {t("profile.user_block.user_data.edit")}
           </button> */}
         </div>
-        <ChildAccountBadge />
+        <ChildAccountBadge className="justify-self-start max-w-full min-w-[220px]" />
         <div className={styles.data}>
           <div className={styles.row}>
             <span className={styles.label}>

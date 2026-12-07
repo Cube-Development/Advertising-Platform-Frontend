@@ -97,10 +97,20 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
             <span>{card.date_accept}</span>
           </div>
         </div>
-        <div className={styles.card__description__status}>
+        <div
+          className={
+            isMain && card.executor
+              ? // Колонка по ширине блока: иначе длинный email вылезает и не обрезается
+                `${styles.card__description__status} !grid-cols-[minmax(0,1fr)] content-center justify-items-center gap-1 px-3`
+              : styles.card__description__status
+          }
+        >
           <p>{card.order_status}</p>
           {isMain && card.executor && (
-            <span className="block text-xs text-gray-500 truncate">
+            <span
+              className="max-w-full text-xs text-gray-500 truncate"
+              title={card.executor.email}
+            >
               {t("team.offers.executor")}: {executorLabel}
             </span>
           )}
@@ -157,7 +167,9 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
                 )}
               </div>
             </div>
-            <div className={styles.card__active__buttons}>
+            <div
+              className={`${styles.card__active__buttons} ${isTeamOrder ? "!grid-rows-none" : ""}`}
+            >
               {isTeamOrder ? (
                 teamOrderNotice
               ) : (
@@ -204,7 +216,9 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
             <div className={styles.card__wait__title}>
               <p>{t(`offers_blogger.offer_status.wait.title`)}</p>
             </div>
-            <div className={styles.card__wait__buttons}>
+            <div
+              className={`${styles.card__wait__buttons} ${isTeamOrder ? "!grid-rows-none" : ""}`}
+            >
               {isTeamOrder ? (
                 teamOrderNotice
               ) : (
@@ -240,6 +254,7 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
                 ) : (
                   // Дочерний без права: СФ подписывает мейн
                   <TeamNotice
+                    className="w-full"
                     text={t("team.hints.sign_invoice_owner", {
                       email: ownerEmail,
                     })}

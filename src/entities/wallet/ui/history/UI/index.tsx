@@ -93,9 +93,13 @@ export const HistoryCard: FC<HistoryCardProps> = ({ card, accountLabel }) => {
           </div>
           <div className={styles.bottom}>
             {hasAccount && (
-              <div className={styles.info__row}>
+              <div
+                className={`${styles.info__row} grid-cols-[max-content,minmax(0,1fr)] gap-3`}
+              >
                 <p>{t("team.history.account")}:</p>
-                <span className="truncate">{accountLabel}</span>
+                <span className="text-right truncate" title={accountLabel}>
+                  {accountLabel}
+                </span>
               </div>
             )}
             <div className={styles.info__row}>

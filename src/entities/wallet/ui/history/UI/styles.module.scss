@@ -4,7 +4,7 @@
 
   // Колонка «Аккаунт» в истории мейна
   &.with_account {
-    grid-template: 1fr/1fr 1.2fr 1fr 1fr 1fr 1.5fr;
+    grid-template: 1fr / minmax(0, 1fr) 1.2fr 1fr 1fr 1fr 1.5fr;
   }
   align-items: center;
   box-shadow: 0px 2px 5px 0px rgba(0, 0, 0, 0.16);

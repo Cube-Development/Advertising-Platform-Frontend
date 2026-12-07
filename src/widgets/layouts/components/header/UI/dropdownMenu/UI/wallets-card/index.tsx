@@ -64,7 +64,7 @@ export const WalletsCard: FC = () => {
         </p>
       </div>
       {isChild && (
-        <p className="text-[11px] leading-4 text-gray-500">
+        <p className="px-2.5 text-[11px] leading-4 text-gray-500 max-[576px]:px-1">
           {t("team.wallet.shared", { email: ownerEmail })}
         </p>
       )}
