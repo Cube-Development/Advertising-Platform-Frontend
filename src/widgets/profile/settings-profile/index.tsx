@@ -12,6 +12,7 @@ import {
   ChangePasswordForm,
   NavigationCard,
   OrganizationDataForm,
+  TeamMembers,
   UserDataForm,
 } from "./UI";
 
@@ -59,6 +60,8 @@ export const SettingsProfile: FC = () => {
         return <ChangeNotificationsForm />;
       case ENUM_NAVIGATION_CARD_ITEM_TYPE.ORGANIZATION_DATA:
         return <OrganizationDataForm />;
+      case ENUM_NAVIGATION_CARD_ITEM_TYPE.TEAM:
+        return <TeamMembers />;
       default:
         return null;
     }

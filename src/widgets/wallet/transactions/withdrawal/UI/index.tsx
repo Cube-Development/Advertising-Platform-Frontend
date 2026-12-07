@@ -1,4 +1,4 @@
-import { offerOpen } from "@entities/user";
+import { offerOpen, TeamNotice, useAccountType } from "@entities/user";
 import {
   ENUM_WALLETS_TYPE,
   GuideWithdraw,
@@ -36,6 +36,7 @@ export const Withdrawal: FC = () => {
   );
   const screen = useWindowWidth();
   const dispatch = useAppDispatch();
+  const { isChild, ownerEmail } = useAccountType();
   const { withdraw, isLoading, isSuccess, uploadUrl } = useWalletWithdraw();
   const {
     setValue,
@@ -79,7 +80,14 @@ export const Withdrawal: FC = () => {
               title={t("wallet.withdraw.title")}
               icon={<ArrowIcon5 />}
             />
-            {!isAuthEcp && !isCommittent ? (
+            {isChild ? (
+              // Вывод доступен только мейну: страница по прямой ссылке — заглушка
+              <TeamNotice
+                className="max-w-[640px]"
+                title={t("team.withdraw.title")}
+                text={t("team.hints.withdraw", { email: ownerEmail })}
+              />
+            ) : !isAuthEcp && !isCommittent ? (
               <NotLogin />
             ) : (
               <>

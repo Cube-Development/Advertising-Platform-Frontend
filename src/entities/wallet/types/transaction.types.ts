@@ -7,6 +7,8 @@ export interface IHistoryRequest {
   page: number;
   date_sort: dateSortingTypes;
   elements_on_page?: number;
+  /** Фильтр мейна по аккаунтам; пусто или нет — вся команда */
+  user_ids?: string[];
 }
 
 export interface IHistoryResponse {

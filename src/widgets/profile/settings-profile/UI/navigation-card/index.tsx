@@ -9,6 +9,7 @@ import { useTranslation } from "react-i18next";
 import { useWindowWidth } from "@shared/hooks";
 import { BREAKPOINT } from "@shared/config";
 import { ArrowSmallVerticalIcon } from "@shared/assets";
+import { useAccountType } from "@entities/user";
 
 interface INavigationCardProps {
   currentTab: ENUM_NAVIGATION_CARD_ITEM_TYPE;
@@ -21,11 +22,13 @@ export const NavigationCard: FC<INavigationCardProps> = ({
 }) => {
   const { t } = useTranslation();
   const screen = useWindowWidth();
+  const { isMain } = useAccountType();
+  const items = NAVIGATION_CARD_LIST.filter((item) => !item.onlyMain || isMain);
   return (
     <>
       {screen > BREAKPOINT.MD ? (
         <div className={cn(styles.wrapper, "frame")}>
-          {NAVIGATION_CARD_LIST.map((item, index) => (
+          {items.map((item, index) => (
             <button
               key={index}
               className={cn(
@@ -50,7 +53,7 @@ export const NavigationCard: FC<INavigationCardProps> = ({
         </div>
       ) : (
         <div className={styles.mobile__wrapper}>
-          {NAVIGATION_CARD_LIST.map((item, index) => (
+          {items.map((item, index) => (
             <button
               key={index}
               className={cn(styles.row, "frame")}

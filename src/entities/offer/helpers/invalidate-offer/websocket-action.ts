@@ -11,6 +11,8 @@ interface Props {
   language: ILanguage;
   status: ENUM_OFFER_STATUS;
   skip_views?: boolean;
+  /** Фильтр мейна, открытый на странице заказов: иначе в список попадут чужие заказы */
+  executorIds?: string[];
 }
 
 export const invalidateBloggerOfferByWebsocketAction = async ({
@@ -19,6 +21,7 @@ export const invalidateBloggerOfferByWebsocketAction = async ({
   language = USER_LANGUAGES_LIST[0],
   status,
   skip_views = false,
+  executorIds = [],
 }: Props) => {
   //   ? Из-за непонятной выдачи не понятно как лучше ревалидировать данные, так что просто сброс
 
@@ -29,6 +32,7 @@ export const invalidateBloggerOfferByWebsocketAction = async ({
     language: language?.id,
     status: status,
     date_sort: dateSortingTypes.decrease,
+    ...(executorIds.length ? { executor_ids: executorIds } : {}),
     __isWebsocket: true,
   };
 

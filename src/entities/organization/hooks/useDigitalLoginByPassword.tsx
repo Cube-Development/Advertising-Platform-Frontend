@@ -1,4 +1,9 @@
-import { ENUM_ROLES, loginEcp, offerSign } from "@entities/user";
+import {
+  ENUM_ROLES,
+  loginEcp,
+  offerSign,
+  useAccountType,
+} from "@entities/user";
 import { ENUM_COOKIES_TYPES } from "@shared/config";
 import { useAppDispatch, useAppSelector } from "@shared/hooks";
 import { useToast } from "@shared/ui";
@@ -20,6 +25,7 @@ export const useDigitalLoginByPassword = () => {
   const { t } = useTranslation();
   const dispatch = useAppDispatch();
   const { role } = useAppSelector((state) => state.user);
+  const { isChild } = useAccountType();
   const [getToken, { isLoading: isLoadingGetToken }] =
     useGetTokenByPasswordMutation();
   const [checkSign, { isLoading: isLoadingSign }] =
@@ -43,8 +49,8 @@ export const useDigitalLoginByPassword = () => {
         ENUM_COOKIES_TYPES.CERTIFICATE_USER_KEY,
         tokenResponse?.token,
       );
-      // Шаг 5: Создание организации
-      await create(organization);
+      // Шаг 5: Создание организации (дочернему нельзя: организация мейна уже есть)
+      if (!isChild) await create(organization);
 
       // Шаг 6: Проверка подписи
       if (

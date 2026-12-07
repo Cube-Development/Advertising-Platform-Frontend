@@ -1,5 +1,9 @@
 import { dateSortingTypes } from "@entities/platform";
-import { useFindLanguage } from "@entities/user";
+import {
+  setHistoryUserIds,
+  useAccountType,
+  useFindLanguage,
+} from "@entities/user";
 import { useGetViewTransactionsQuery } from "@entities/views";
 import {
   HistoryCard,
@@ -7,6 +11,7 @@ import {
   SkeletonHistoryCard,
   useGetHistoryQuery,
 } from "@entities/wallet";
+import { TeamAccountFilter } from "@features/user";
 import { BarHistory, UnrealizedWallet } from "@features/wallet";
 import { SadSmileIcon } from "@shared/assets";
 import {
@@ -14,7 +19,12 @@ import {
   INTERSECTION_ELEMENTS,
   PAGE_ANIMATION,
 } from "@shared/config";
-import { useClearCookiesOnPage, useWindowWidth } from "@shared/hooks";
+import {
+  useAppDispatch,
+  useAppSelector,
+  useClearCookiesOnPage,
+  useWindowWidth,
+} from "@shared/hooks";
 import { USER_LANGUAGES_LIST } from "@shared/languages";
 import { CustomTitle, ShowMoreBtn, SpinnerLoaderSmall } from "@shared/ui";
 import { getAnimationDelay } from "@shared/utils";
@@ -23,12 +33,20 @@ import { FC, useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import styles from "./styles.module.scss";
 
+/** Без фильтра — вся команда; константа, чтобы не пересоздавать параметры запроса */
+const NO_ACCOUNTS: string[] = [];
+
 export const History: FC = () => {
   useClearCookiesOnPage();
   const { t } = useTranslation();
   const language = useFindLanguage();
   const screen = useWindowWidth();
   const [currentPage, setCurrentPage] = useState(1);
+  const dispatch = useAppDispatch();
+  // Мейн видит свои операции и операции дочерних: колонка «Аккаунт» и фильтр
+  const { user, isMain } = useAccountType();
+  const { historyUserIds } = useAppSelector((state) => state.teamFilter);
+  const userIds = isMain ? historyUserIds : NO_ACCOUNTS;
 
   const getParams = useMemo<IHistoryRequest>(
     () => ({
@@ -36,9 +54,18 @@ export const History: FC = () => {
       page: currentPage,
       elements_on_page: INTERSECTION_ELEMENTS.HISTORY,
       date_sort: dateSortingTypes.decrease,
+      ...(userIds.length ? { user_ids: userIds } : {}),
     }),
-    [language?.id, currentPage],
+    [language?.id, currentPage, userIds],
   );
+
+  const handleChangeAccounts = (ids: string[]) => {
+    dispatch(setHistoryUserIds(ids));
+    setCurrentPage(1);
+  };
+
+  const getAccountLabel = (userId?: string | null, email?: string | null) =>
+    userId && userId === user?.id ? t("team.history.you") : email || "—";
 
   const { data, isFetching, refetch, originalArgs } =
     useGetHistoryQuery(getParams);
@@ -82,6 +109,12 @@ export const History: FC = () => {
           />
         </motion.div>
         <UnrealizedWallet />
+        {isMain && (
+          <TeamAccountFilter
+            value={historyUserIds}
+            onChange={handleChangeAccounts}
+          />
+        )}
         {screen > BREAKPOINT.MD && (
           <motion.div
             initial="hidden"
@@ -89,7 +122,7 @@ export const History: FC = () => {
             custom={custom++}
             variants={PAGE_ANIMATION.animationRight}
           >
-            <BarHistory />
+            <BarHistory showAccount={isMain} />
           </motion.div>
         )}
         <motion.div
@@ -114,7 +147,14 @@ export const History: FC = () => {
                   })}
                   variants={PAGE_ANIMATION.animationUp}
                 >
-                  <HistoryCard card={card} />
+                  <HistoryCard
+                    card={card}
+                    accountLabel={
+                      isMain
+                        ? getAccountLabel(card.user_id, card.email)
+                        : undefined
+                    }
+                  />
                 </motion.div>
               ))}
               {isLoadingMore &&

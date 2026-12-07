@@ -1,3 +1,4 @@
+import { useAccountType } from "@entities/user";
 import { useAppSelector } from "@shared/hooks";
 import {
   DropdownMenu,
@@ -11,13 +12,15 @@ import { PlusIcon, X } from "lucide-react";
 import { FC, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { WALLET_USER_MENU } from "../model";
+import { useLockedMenuPath, WALLET_USER_MENU } from "../model";
 
 export const Wallet: FC = () => {
   const { t } = useTranslation();
   const [isMenuOpen, setMenuOpen] = useState(false);
 
   const { balance } = useAppSelector((state) => state.wallet);
+  const { isChild, ownerEmail } = useAccountType();
+  const { getLockHint } = useLockedMenuPath();
 
   return (
     <DropdownMenu open={isMenuOpen} onOpenChange={setMenuOpen}>
@@ -54,22 +57,43 @@ export const Wallet: FC = () => {
         className="!p-0 !rounded-[12px] frame w-[250px]"
         align="end"
       >
+        {isChild && (
+          <p className="px-3 pt-2 text-[11px] leading-4 text-gray-500">
+            {t("team.wallet.shared", { email: ownerEmail })}
+          </p>
+        )}
         <DropdownMenuGroup>
-          {WALLET_USER_MENU.map((item) => (
-            <DropdownMenuItem
-              key={item.item.title}
-              className="px-3 py-2 cursor-pointer"
-              asChild
-            >
-              <Link
-                to={item?.item?.path || ""}
-                className="flex items-center gap-2"
+          {WALLET_USER_MENU.map((item) =>
+            getLockHint(item.item.path) ? (
+              <DropdownMenuItem
+                key={item.item.title}
+                disabled
+                className="px-3 py-2 grid gap-0.5"
               >
-                {item.item.icon && <item.item.icon size={16} />}
-                <span>{t(item?.item?.title || "")}</span>
-              </Link>
-            </DropdownMenuItem>
-          ))}
+                <span className="flex items-center gap-2">
+                  {item.item.icon && <item.item.icon size={16} />}
+                  <span>{t(item.item.title || "")}</span>
+                </span>
+                <span className="text-[11px] leading-4 text-gray-500">
+                  {getLockHint(item.item.path)}
+                </span>
+              </DropdownMenuItem>
+            ) : (
+              <DropdownMenuItem
+                key={item.item.title}
+                className="px-3 py-2 cursor-pointer"
+                asChild
+              >
+                <Link
+                  to={item?.item?.path || ""}
+                  className="flex items-center gap-2"
+                >
+                  {item.item.icon && <item.item.icon size={16} />}
+                  <span>{t(item?.item?.title || "")}</span>
+                </Link>
+              </DropdownMenuItem>
+            ),
+          )}
         </DropdownMenuGroup>
       </DropdownMenuContent>
     </DropdownMenu>

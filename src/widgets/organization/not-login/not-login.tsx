@@ -1,5 +1,8 @@
+import { useGetOrganizationQuery } from "@entities/organization";
+import { TeamNotice, useAccountType } from "@entities/user";
 import { LoginModal } from "@features/organization";
-import { Building2 } from "lucide-react";
+import { MyButton } from "@shared/ui";
+import { Building2, UserPlus } from "lucide-react";
 import { FC } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -10,6 +13,13 @@ export const NotLogin: FC<INotLoginProps> = ({
   ...props
 }) => {
   const { t } = useTranslation();
+  const { isChild, ownerEmail } = useAccountType();
+  const { data: organization, isLoading } = useGetOrganizationQuery(undefined, {
+    skip: !isChild,
+  });
+
+  // Организацию дочернему добавляет мейн: создание недоступно
+  const isChildWithoutOrganization = isChild && !isLoading && !organization;
 
   return (
     <div className={className} {...props}>
@@ -24,15 +34,40 @@ export const NotLogin: FC<INotLoginProps> = ({
             </div>
 
             <h1 className="text-lg md:text-xl  lg:text-2xl font-semibold text-[var(--Personal-colors-black)]">
-              {t("organization.not_login.title")}
+              {isChildWithoutOrganization
+                ? t("team.organization.absent_title")
+                : t("organization.not_login.title")}
             </h1>
 
-            <p className="text-sm text-gray-600 md:text-md lg:text-lg">
-              {t("organization.not_login.description")}
-            </p>
+            {isChild ? (
+              <TeamNotice
+                className="text-left"
+                text={
+                  isChildWithoutOrganization
+                    ? t("team.hints.create_org", { email: ownerEmail })
+                    : t("team.hints.ecp_owner_key", { email: ownerEmail })
+                }
+              />
+            ) : (
+              <p className="text-sm text-gray-600 md:text-md lg:text-lg">
+                {t("organization.not_login.description")}
+              </p>
+            )}
           </div>
           <div>
-            <LoginModal open />
+            {isChildWithoutOrganization ? (
+              <MyButton
+                type="button"
+                disabled
+                title={t("team.hints.create_org", { email: ownerEmail })}
+                className="flex items-center justify-center gap-2 w-none"
+              >
+                {t("organization.not_login.buttons.add")}
+                <UserPlus size={18} />
+              </MyButton>
+            ) : (
+              <LoginModal open={!isChild || !isLoading} />
+            )}
           </div>
         </div>
       </div>

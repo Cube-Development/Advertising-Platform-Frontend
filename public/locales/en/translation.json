@@ -1580,7 +1580,8 @@
       "user_data": "User data",
       "change_password": "Change password",
       "change_notifications": "Notification settings",
-      "organization_data": "Organization data"
+      "organization_data": "Organization data",
+      "team": "Team"
     },
     "back": "Back",
     "account_block": {
@@ -4495,6 +4496,70 @@
     "organization": {
       "title": "Organization details",
       "subtitle": "Details used on invoices and documents"
+    }
+  },
+  "team": {
+    "child_badge": {
+      "title": "Child account"
+    },
+    "wallet": {
+      "shared": "Wallet shared with the main account {{email}}"
+    },
+    "withdraw": {
+      "title": "Withdrawal unavailable"
+    },
+    "hints": {
+      "withdraw": "Only the main account {{email}} can withdraw",
+      "create_org": "The organization is added by the main account {{email}}",
+      "organization_readonly": "The organization is added and changed by the main account {{email}}. Here it is read-only",
+      "ecp_owner_key": "Sign in with the digital signature key of the main account's organization {{email}}",
+      "sign_invoice_owner": "The invoice is signed by the main account {{email}}",
+      "team_order_actions": "Order of the child account {{email}}: only the executor can accept, decline or publish it"
+    },
+    "organization": {
+      "owner_title": "Main account's organization",
+      "absent_title": "No organization yet"
+    },
+    "errors": {
+      "cannot_withdraw": "Only the main account can withdraw",
+      "cannot_create_org": "The organization is added by the main account",
+      "permission_required": "No permission to sign invoices: the main account grants it",
+      "ecp_mismatch": "This digital signature does not belong to the main account's organization"
+    },
+    "filter": {
+      "title": "Accounts",
+      "all": "All accounts",
+      "me": "My account"
+    },
+    "history": {
+      "account": "Account",
+      "you": "You"
+    },
+    "offers": {
+      "executor": "Executor"
+    },
+    "members": {
+      "title": "Team",
+      "subtitle": "Child accounts spend and top up your wallet and work with your organization. Blogix administrators link and block them",
+      "empty": "No child accounts",
+      "error": "Could not load the team. Retry",
+      "role": "Role",
+      "created": "Linked",
+      "status": {
+        "active": "Active",
+        "banned": "Blocked"
+      },
+      "permission": {
+        "sign_invoice": "Signs invoices and acts for own orders",
+        "sign_invoice_hint": "Signing requires your organization's digital signature. In Didox the child account will see all of the organization's documents",
+        "granted": "Signing permission granted: {{email}}",
+        "revoked": "Signing permission revoked: {{email}}",
+        "error": "Could not change the permission"
+      }
+    },
+    "blocked": {
+      "title": "Account blocked",
+      "description": "An administrator has closed access to this account. Contact support to find out why"
     }
   }
 }

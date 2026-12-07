@@ -1,3 +1,5 @@
+import { RootState } from "@app/providers/store";
+import { useStore } from "react-redux";
 import {
   ENUM_CHANNEL_STATUS,
   channelAPI,
@@ -50,40 +52,83 @@ export const useRevalidateCash = () => {
   const [triggerChannels] = channelAPI.useLazyGetChannelsByStatusQuery();
   const [triggerOffers] = bloggerOffersAPI.useLazyGetBloggerOrdersQuery();
   const dispatch = useAppDispatch();
+  const store = useStore<RootState>();
 
   const revalidateCash = async (data: any) => {
     const { method, project_id, order_id, channel_id, frozen } = data;
+    // Фильтры мейна читаем в момент события: колбэк подписки живёт дольше рендера
+    const { historyUserIds, executorIds } = store.getState().teamFilter;
 
     if (method === notificationsTypes.notification_refund_money_reject) {
       // Отклонен возврат средств
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (
       method === notificationsTypes.notification_withdrawal_money_reject
     ) {
       // Отклонен вывод средств
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (
       method === notificationsTypes.notification_create_deposit_reject
     ) {
       // Отклонено создание депозита
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (method === notificationsTypes.notification_create_withdrawal) {
       // Создан вывод средств
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (method === notificationsTypes.notification_create_refund) {
       // Создан возврат средств
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (method === notificationsTypes.notification_create_top_up) {
       // Создан депозит
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (method === notificationsTypes.notification_create_deposit) {
       // Создан депозит
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (
       method === notificationsTypes.notification_refund_manager_project
     ) {
       // Возврат средств рекламодателю по проекту с менеджером
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (method === notificationsTypes.buy_manager_project) {
       // Рекламодатель купил новый проект с менеджером (размещение под ключ) - уведомление рекламодателю
       await invalidateAdvProjectUpdate({
@@ -92,7 +137,12 @@ export const useRevalidateCash = () => {
         language,
         status: ENUM_ADV_MANAGER_PROJECT_STATUS.DEVELOP,
       });
-      await invalidateHistory({ dispatch, trigger: triggerHistory, language });
+      await invalidateHistory({
+        dispatch,
+        trigger: triggerHistory,
+        language,
+        userIds: historyUserIds,
+      });
     } else if (method === notificationsTypes.new_manager_project) {
       // Рекламодатель купил новый проект с менеджером (размещение под ключ) - уведомление менеджеру
       await invalidateManagerNewProject({
@@ -269,6 +319,7 @@ export const useRevalidateCash = () => {
       await invalidateBloggerOfferByWebsocketAction({
         dispatch,
         trigger: triggerOffers,
+        executorIds,
         language,
         status: ENUM_OFFER_STATUS.WAIT,
       });
@@ -285,6 +336,7 @@ export const useRevalidateCash = () => {
       await invalidateBloggerOfferByWebsocketAction({
         dispatch,
         trigger: triggerOffers,
+        executorIds,
         language,
         status: ENUM_OFFER_STATUS.MODERATION,
         skip_views: true,
@@ -302,6 +354,7 @@ export const useRevalidateCash = () => {
       await invalidateBloggerOfferByWebsocketAction({
         dispatch,
         trigger: triggerOffers,
+        executorIds,
         language,
         status: ENUM_OFFER_STATUS.COMPLETED,
         skip_views: true,
@@ -321,6 +374,7 @@ export const useRevalidateCash = () => {
       await invalidateBloggerOfferByWebsocketAction({
         dispatch,
         trigger: triggerOffers,
+        executorIds,
         language,
         status: ENUM_OFFER_STATUS.COMPLETED,
         skip_views: true,
@@ -339,6 +393,7 @@ export const useRevalidateCash = () => {
       await invalidateBloggerOfferByWebsocketAction({
         dispatch,
         trigger: triggerOffers,
+        executorIds,
         language,
         status: ENUM_OFFER_STATUS.CANCELED,
         skip_views: true,
@@ -499,6 +554,7 @@ export const useRevalidateCash = () => {
       await invalidateBloggerOfferByFreeze({
         dispatch,
         trigger: triggerOffers,
+        executorIds,
         language,
         order_id,
         frozen,

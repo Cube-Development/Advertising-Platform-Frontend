@@ -1,4 +1,4 @@
-import { Bell, Building2, LockKeyhole, User } from "lucide-react";
+import { Bell, Building2, LockKeyhole, User, Users } from "lucide-react";
 import { ENUM_NAVIGATION_CARD_ITEM_TYPE, INavigationCardItem } from "../types";
 
 export const NAVIGATION_CARD_LIST: INavigationCardItem[] = [
@@ -21,5 +21,11 @@ export const NAVIGATION_CARD_LIST: INavigationCardItem[] = [
     label: "profile.navigation.organization_data",
     icon: Building2,
     type: ENUM_NAVIGATION_CARD_ITEM_TYPE.ORGANIZATION_DATA,
+  },
+  {
+    label: "profile.navigation.team",
+    icon: Users,
+    type: ENUM_NAVIGATION_CARD_ITEM_TYPE.TEAM,
+    onlyMain: true,
   },
 ];

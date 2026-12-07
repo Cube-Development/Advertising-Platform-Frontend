@@ -4,7 +4,7 @@ import {
   useGetBloggerOrdersQuery,
 } from "@entities/offer";
 import { dateSortingTypes } from "@entities/platform";
-import { useFindLanguage } from "@entities/user";
+import { useAccountType, useFindLanguage } from "@entities/user";
 import { USER_LANGUAGES_LIST } from "@shared/languages";
 import { ENUM_PATHS } from "@shared/routing";
 import { useState } from "react";
@@ -21,6 +21,8 @@ import { ActionShell } from "../ui/action-shell";
 const MyOffersAction = () => {
   const { t } = useTranslation();
   const language = useFindLanguage();
+  // У мейна в списке и заказы дочерних: показываем исполнителя
+  const { user, isMain } = useAccountType();
   const [status, setStatus] = useState<ENUM_OFFER_STATUS>(
     ENUM_OFFER_STATUS.WAIT,
   );
@@ -68,7 +70,15 @@ const MyOffersAction = () => {
           <ActionRow
             key={order.id}
             title={order.name}
-            subtitle={order.category}
+            subtitle={
+              isMain && order.executor
+                ? `${t("team.offers.executor")}: ${
+                    order.executor.id === user?.id
+                      ? t("team.history.you")
+                      : order.executor.email
+                  }`
+                : order.category
+            }
             meta={order.order_status}
             leading={
               order.avatar ? (

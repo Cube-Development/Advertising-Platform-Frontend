@@ -1,5 +1,7 @@
 import { useGetOrganizationQuery } from "@entities/organization";
+import { TeamNotice, useAccountType } from "@entities/user";
 import { FC, useEffect, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { DidoxLogin } from "./didox-login/didox-login";
 import { LoginModalStep } from "./model";
 import {
@@ -17,7 +19,9 @@ export const ModalContent: FC<IModalContentProps> = ({
   isOpen = false,
   onClose,
 }) => {
-  const { data: organization } = useGetOrganizationQuery();
+  const { t } = useTranslation();
+  const { data: organization, isLoading } = useGetOrganizationQuery();
+  const { isChild, ownerEmail } = useAccountType();
   const isEcpOnly = organization && organization.self_employed === null;
 
   const [step, setStep] = useState<LoginModalStep>(
@@ -39,6 +43,21 @@ export const ModalContent: FC<IModalContentProps> = ({
       setStep(LoginModalStep.SelfEmployed);
     }
   };
+
+  // Дочерний не создаёт организацию: только вход ключом организации мейна
+  if (isChild) {
+    if (isLoading) return null;
+    return organization ? (
+      <DidoxLogin />
+    ) : (
+      <div className="px-5 pt-16 pb-10">
+        <TeamNotice
+          title={t("team.organization.absent_title")}
+          text={t("team.hints.create_org", { email: ownerEmail })}
+        />
+      </div>
+    );
+  }
 
   if (isEcpOnly) {
     return <DidoxLogin />;

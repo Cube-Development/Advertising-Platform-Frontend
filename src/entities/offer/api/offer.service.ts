@@ -26,6 +26,8 @@ export interface getOrdersByStatusReq {
   status: ENUM_OFFER_STATUS | string;
   search_string?: string;
   order_id?: string;
+  /** Фильтр мейна по исполнителям; пусто или нет — вся команда */
+  executor_ids?: string[];
 }
 
 export const bloggerOffersAPI = authApi.injectEndpoints({

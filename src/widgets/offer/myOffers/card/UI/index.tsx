@@ -10,7 +10,7 @@ import {
   platformToIcon,
   useGetPostQuery,
 } from "@entities/project";
-import { ENUM_ROLES } from "@entities/user";
+import { ENUM_ROLES, TeamNotice, useAccountType } from "@entities/user";
 import { AcceptOffer, RejectOffer, SeePost, SendLink } from "@features/offer";
 import { MoreIcon } from "@shared/assets";
 import { ENUM_PATHS } from "@shared/routing";
@@ -37,6 +37,22 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
   const hasChat = OFFER_CHAT_LIST.includes(statusFilter as ENUM_OFFER_STATUS);
   /** Заморожен админом: действий нет, дата будет переназначена после разморозки */
   const isFrozen = statusFilter === ENUM_OFFER_STATUS.FROZEN;
+  const { user, isMain, ownerEmail, canSignInvoice } = useAccountType();
+  /** Заказ дочернего у мейна: доступны только просмотр и подпись СФ */
+  const isTeamOrder =
+    isMain && !!card.executor?.id && card.executor.id !== user?.id;
+  const executorLabel =
+    card.executor?.id === user?.id
+      ? t("team.history.you")
+      : card.executor?.email || "—";
+  const teamOrderNotice = (
+    <TeamNotice
+      className="w-full"
+      text={t("team.hints.team_order_actions", {
+        email: card.executor?.email ?? "",
+      })}
+    />
+  );
 
   const { data: post, error } = useGetPostQuery({ order_id: card?.id });
 
@@ -83,9 +99,14 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
         </div>
         <div className={styles.card__description__status}>
           <p>{card.order_status}</p>
+          {isMain && card.executor && (
+            <span className="block text-xs text-gray-500 truncate">
+              {t("team.offers.executor")}: {executorLabel}
+            </span>
+          )}
         </div>
       </div>
-      {hasChat && (
+      {hasChat && !isTeamOrder && (
         <div className={`${styles.chat__btn} display__hide__min__md`}>
           <Chat orderId={card.id} toRole={ENUM_ROLES.ADVERTISER} isFull />
         </div>
@@ -137,25 +158,29 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
               </div>
             </div>
             <div className={styles.card__active__buttons}>
-              <div
-                className={`${
-                  CheckDate(
-                    typeof card?.publish_date === "object"
-                      ? card?.publish_date.date_from
-                      : card?.publish_date,
-                    typeof card?.publish_date === "object"
-                      ? card?.publish_date.date_to
-                      : card?.publish_date,
-                    card?.publish_time?.time_from,
-                    card?.publish_time?.time_to,
-                    TIMER_OFFSET_MINUTES,
-                  )
-                    ? ""
-                    : "deactive"
-                }`}
-              >
-                <SendLink order_id={card.id} />
-              </div>
+              {isTeamOrder ? (
+                teamOrderNotice
+              ) : (
+                <div
+                  className={`${
+                    CheckDate(
+                      typeof card?.publish_date === "object"
+                        ? card?.publish_date.date_from
+                        : card?.publish_date,
+                      typeof card?.publish_date === "object"
+                        ? card?.publish_date.date_to
+                        : card?.publish_date,
+                      card?.publish_time?.time_from,
+                      card?.publish_time?.time_to,
+                      TIMER_OFFSET_MINUTES,
+                    )
+                      ? ""
+                      : "deactive"
+                  }`}
+                >
+                  <SendLink order_id={card.id} />
+                </div>
+              )}
               <span className="!grid !grid-flow-row !gap-2 w-full">
                 <SeePost post={post!} post_deeplink={card?.post_deeplink} />
                 {card?.post_link && <CheckPost url={card?.post_link} />}
@@ -180,16 +205,20 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
               <p>{t(`offers_blogger.offer_status.wait.title`)}</p>
             </div>
             <div className={styles.card__wait__buttons}>
-              <div>
-                <RejectOffer order_id={card.id} />
-                {typeof card?.publish_date === "object" &&
-                card?.publish_date &&
-                "date_from" in card.publish_date ? (
-                  <AcceptOffer order_id={card.id} dates={card.publish_date} />
-                ) : (
-                  <AcceptOffer order_id={card.id} />
-                )}
-              </div>
+              {isTeamOrder ? (
+                teamOrderNotice
+              ) : (
+                <div>
+                  <RejectOffer order_id={card.id} />
+                  {typeof card?.publish_date === "object" &&
+                  card?.publish_date &&
+                  "date_from" in card.publish_date ? (
+                    <AcceptOffer order_id={card.id} dates={card.publish_date} />
+                  ) : (
+                    <AcceptOffer order_id={card.id} />
+                  )}
+                </div>
+              )}
               <span className="!grid !grid-flow-row !gap-2 w-full">
                 <SeePost post={post!} post_deeplink={card?.post_deeplink} />
                 {card?.post_link && <CheckPost url={card?.post_link} />}
@@ -206,7 +235,16 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
                     <p>{t("offers_blogger.offer_status.complete.title")}</p>
                   </span>
                 </div>
-                {sign}
+                {canSignInvoice ? (
+                  sign
+                ) : (
+                  // Дочерний без права: СФ подписывает мейн
+                  <TeamNotice
+                    text={t("team.hints.sign_invoice_owner", {
+                      email: ownerEmail,
+                    })}
+                  />
+                )}
               </>
             ) : card?.api_status ===
               ENUM_OFFER_STATUS_BACKEND?.waitingForPayment ? (
@@ -288,7 +326,7 @@ export const OfferCard: FC<OfferCardProps> = ({ card, statusFilter, sign }) => {
           </button>
         </div>
 
-        {hasChat && (
+        {hasChat && !isTeamOrder && (
           <div className={`${styles.chat__btn} display__hide__max__md`}>
             <Chat orderId={card?.id} toRole={ENUM_ROLES.ADVERTISER} />
           </div>

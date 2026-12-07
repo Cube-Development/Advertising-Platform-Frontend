@@ -1,4 +1,4 @@
-import { useGetUserQueryQuery } from "@entities/user";
+import { ChildAccountBadge, useGetUserQueryQuery } from "@entities/user";
 import { Logout } from "@features/user";
 import { ProfileIcon } from "@shared/assets";
 import { useAppSelector } from "@shared/hooks";
@@ -30,6 +30,7 @@ export const Profile: FC = () => {
         <DropdownMenuLabel className="font-bold text-[10px] truncate max-w-[200px] w-[200px] px-3 py-2 text-center">
           {user?.email}
         </DropdownMenuLabel>
+        <ChildAccountBadge className="mx-2 mb-2 max-w-[184px]" />
         <DropdownMenuSeparator />
         <DropdownMenuGroup>
           {PROFILE_USER_MENU.map((item) => (

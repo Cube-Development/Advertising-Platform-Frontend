@@ -12,6 +12,7 @@ import { Swiper, SwiperSlide } from "swiper/react";
 import styles from "./styles.module.scss";
 import { Wallet } from "lucide-react";
 import { UnrealizedWallet } from "@features/wallet";
+import { useAccountType } from "@entities/user";
 
 export const WalletsCard: FC = () => {
   const { t } = useTranslation();
@@ -22,6 +23,7 @@ export const WalletsCard: FC = () => {
     useAppSelector((state) => state.wallet);
 
   const swiperRef = useRef<SwiperCore | null>(null);
+  const { isChild, ownerEmail } = useAccountType();
 
   const handleChangeStepSwiper = (type: ENUM_WALLETS_TYPE, index: number) => {
     swiperRef.current?.slideTo(index);
@@ -61,6 +63,11 @@ export const WalletsCard: FC = () => {
           {Math.floor(balance).toLocaleString()} <span>{t("symbol")}</span>
         </p>
       </div>
+      {isChild && (
+        <p className="text-[11px] leading-4 text-gray-500">
+          {t("team.wallet.shared", { email: ownerEmail })}
+        </p>
+      )}
       <Swiper
         modules={[Navigation, EffectCoverflow]}
         spaceBetween={10}

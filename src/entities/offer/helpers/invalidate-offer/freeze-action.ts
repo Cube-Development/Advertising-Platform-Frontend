@@ -10,6 +10,7 @@ interface Props {
   language: ILanguage;
   order_id: string;
   frozen: boolean;
+  executorIds?: string[];
 }
 
 /** Заморозить можно только ожидающий или активный заказ — после разморозки он возвращается туда же */
@@ -21,6 +22,7 @@ export const invalidateBloggerOfferByFreeze = async ({
   language,
   order_id,
   frozen,
+  executorIds,
 }: Props) => {
   // 1. Удаляем заказ из кеша вкладок, откуда он ушёл
   const fromStatuses = frozen ? UNFROZEN_STATUSES : [ENUM_OFFER_STATUS.FROZEN];
@@ -36,6 +38,7 @@ export const invalidateBloggerOfferByFreeze = async ({
       trigger,
       language,
       status,
+      executorIds,
     });
   }
 };

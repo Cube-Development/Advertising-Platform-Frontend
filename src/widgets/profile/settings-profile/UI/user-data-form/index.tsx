@@ -4,6 +4,7 @@ import {
   useGetOrganizationQuery,
 } from "@entities/organization";
 import {
+  ChildAccountBadge,
   // ENUM_ORGANIZATION_TYPE,
   IUserDataNew,
   useGetUserQueryQuery,
@@ -39,6 +40,7 @@ export const UserDataForm: FC<IUserDataFormProps> = ({}) => {
             {t("profile.user_block.user_data.edit")}
           </button> */}
         </div>
+        <ChildAccountBadge />
         <div className={styles.data}>
           <div className={styles.row}>
             <span className={styles.label}>

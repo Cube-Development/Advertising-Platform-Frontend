@@ -6,4 +6,7 @@ export interface IWalletHistory {
   amount: number;
   status: string;
   qr_code_url?: string;
+  /** Аккаунт, который совершил операцию: у мейна — он сам или дочерний */
+  user_id?: string | null;
+  email?: string | null;
 }

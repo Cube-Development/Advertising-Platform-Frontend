@@ -28,6 +28,7 @@ import {
   authApi,
 } from "@shared/api";
 import { INTERSECTION_ELEMENTS } from "@shared/config";
+import { buildHistoryQuery } from "../helpers/buildHistoryQuery";
 
 export const walletAPI = authApi.injectEndpoints({
   endpoints: (build) => ({
@@ -43,9 +44,8 @@ export const walletAPI = authApi.injectEndpoints({
       IHistoryRequest & { __isWebsocket?: boolean }
     >({
       query: ({ __isWebsocket, ...params }) => ({
-        url: "wallet/transaction/user/history",
+        url: `wallet/transaction/user/history?${buildHistoryQuery(params)}`,
         method: "POST",
-        params,
       }),
       transformResponse: (response: IHistoryResponse) => {
         return {

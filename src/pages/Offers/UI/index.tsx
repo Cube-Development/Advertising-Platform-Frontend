@@ -5,11 +5,20 @@ import {
   useGetBloggerOrdersQuery,
 } from "@entities/offer";
 import { dateSortingTypes } from "@entities/platform";
-import { useFindLanguage } from "@entities/user";
+import {
+  setExecutorIds,
+  useAccountType,
+  useFindLanguage,
+} from "@entities/user";
 import { useGetViewBloggerOrderQuery } from "@entities/views";
 import { SearchFilter } from "@features/catalog";
+import { TeamAccountFilter } from "@features/user";
 import { INTERSECTION_ELEMENTS } from "@shared/config";
-import { useClearCookiesOnPage } from "@shared/hooks";
+import {
+  useAppDispatch,
+  useAppSelector,
+  useClearCookiesOnPage,
+} from "@shared/hooks";
 import { USER_LANGUAGES_LIST } from "@shared/languages";
 import { ENUM_PAGE_FILTER, ENUM_PATHS } from "@shared/routing";
 import { SuspenseLoader } from "@shared/ui";
@@ -39,6 +48,10 @@ export const OffersPage: FC = () => {
   const language = useFindLanguage();
   const navigate = useNavigate();
   const { offer_status, order_id } = QueryParams();
+  const dispatch = useAppDispatch();
+  // Мейн видит свои заказы и заказы дочерних: фильтр по исполнителям
+  const { isMain } = useAccountType();
+  const { executorIds } = useAppSelector((state) => state.teamFilter);
 
   const startStatus =
     offer_status &&
@@ -66,9 +79,15 @@ export const OffersPage: FC = () => {
     setValue("page", 1);
     setValue("status", status);
   };
+  const changeExecutors = (ids: string[]) => {
+    dispatch(setExecutorIds(ids));
+    setValue("page", 1);
+  };
+
   const { search_string, ...params } = formState;
   const getParams: getOrdersByStatusReq = {
     ...params,
+    ...(isMain && executorIds.length ? { executor_ids: executorIds } : {}),
     ...(search_string && search_string.length >= 3
       ? isValidUUID(search_string)
         ? { order_id: search_string }
@@ -136,6 +155,9 @@ export const OffersPage: FC = () => {
             onChange={setValue}
             value={formState.search_string}
           />
+          {isMain && (
+            <TeamAccountFilter value={executorIds} onChange={changeExecutors} />
+          )}
           <UnrealizedWallet />
           <MyOffers
             statusFilter={formState.status as ENUM_OFFER_STATUS}

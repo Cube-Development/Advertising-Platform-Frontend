@@ -1,7 +1,11 @@
 import { useSignDocument } from "@entities/documents";
+import { getTeamError } from "@entities/user";
+import { USER_ME } from "@shared/api";
+import { useAppDispatch } from "@shared/hooks";
 import { useToast } from "@shared/ui";
 import { useTranslation } from "react-i18next";
 import {
+  bloggerOffersAPI,
   useGetInvoiceInfoMutation,
   useOrderAcceptFinallyMutation,
 } from "../api";
@@ -14,6 +18,7 @@ const createAndSignLocks = new Map<string, boolean>();
 export const useCreateOrderInvoice = () => {
   const { t } = useTranslation();
   const { toast } = useToast();
+  const dispatch = useAppDispatch();
   const {
     create,
     isLoading: isLoadingCreateDocument,
@@ -75,9 +80,13 @@ export const useCreateOrderInvoice = () => {
       }).unwrap();
       clear(order_id);
     } catch (error) {
+      // 403 по команде: у дочернего забрали право подписи — обновляем профиль
+      const teamError = getTeamError(error);
+      if (teamError) dispatch(bloggerOffersAPI.util.invalidateTags([USER_ME]));
+
       toast({
         variant: "error",
-        title: t("toasts.documents.sign.error"),
+        title: t(teamError?.key ?? "toasts.documents.sign.error"),
       });
     } finally {
       createAndSignLocks.delete(order_id);
