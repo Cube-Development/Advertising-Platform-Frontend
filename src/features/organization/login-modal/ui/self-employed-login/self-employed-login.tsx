@@ -2,6 +2,7 @@ import {
   IGetMyOrganizationResponse,
   useCreateOrganizationMutation,
 } from "@entities/organization";
+import { getTeamError } from "@entities/user";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { formDataLength } from "@shared/config";
 import { useToast } from "@shared/ui";
@@ -61,11 +62,12 @@ export const SelfEmployedLogin: FC<SelfEmployedLoginProps> = ({ onBack }) => {
       const backendMessage =
         error?.data?.error?.message || error?.data?.message;
       const errorMessage =
-        backendMessage === "Unique violation error"
+        getTeamError(err)?.key ??
+        (backendMessage === "Unique violation error"
           ? "toasts.organization.create.unique"
           : backendMessage === "Organization not found"
             ? "toasts.organization.create.not_found"
-            : "toasts.organization.create.error";
+            : "toasts.organization.create.error");
 
       toast({
         title: t(errorMessage),

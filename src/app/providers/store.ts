@@ -1,4 +1,4 @@
-import { userSlice } from "@entities/user";
+import { teamFilterSlice, userSlice } from "@entities/user";
 import { catalogFilterSlice } from "@entities/project";
 import {
   promocodeListener,
@@ -21,6 +21,7 @@ const rootReducer = combineReducers({
   [baseApi.reducerPath]: baseApi.reducer,
   [authApi.reducerPath]: authApi.reducer,
   [userSlice.reducerPath]: userSlice.reducer,
+  [teamFilterSlice.reducerPath]: teamFilterSlice.reducer,
   [catalogFilterSlice.reducerPath]: catalogFilterSlice.reducer,
   [walletSlice.reducerPath]: walletSlice.reducer,
   [promocodeSlice.reducerPath]: promocodeSlice.reducer,

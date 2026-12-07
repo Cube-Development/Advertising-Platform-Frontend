@@ -1,5 +1,5 @@
 import { dateSortingTypes } from "@entities/platform";
-import { useFindLanguage } from "@entities/user";
+import { useAccountType, useFindLanguage } from "@entities/user";
 import { useGetHistoryQuery } from "@entities/wallet";
 import { USER_LANGUAGES_LIST } from "@shared/languages";
 import { ENUM_PATHS } from "@shared/routing";
@@ -19,6 +19,8 @@ import { ActionShell } from "../ui/action-shell";
 const WalletHistoryAction = () => {
   const { t } = useTranslation();
   const language = useFindLanguage();
+  // У мейна в строке — кто совершил операцию
+  const { user, isMain } = useAccountType();
 
   const params = useMemo(
     () => ({
@@ -52,7 +54,15 @@ const WalletHistoryAction = () => {
           <ActionRow
             key={item.id}
             title={item.transaction_type}
-            subtitle={item.transaction_datetime}
+            subtitle={
+              isMain
+                ? `${item.transaction_datetime} · ${
+                    item.user_id === user?.id
+                      ? t("team.history.you")
+                      : item.email || "—"
+                  }`
+                : item.transaction_datetime
+            }
             meta={formatMoney(item.amount ?? 0)}
           />
         ))}

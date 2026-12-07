@@ -1,8 +1,10 @@
+import { TeamNotice, useAccountType } from "@entities/user";
 import { ENUM_WALLETS_TYPE, useGetBalanceQuery } from "@entities/wallet";
 import { ENUM_PATHS } from "@shared/routing";
 import { formatMoney } from "@shared/utils";
 import { useTranslation } from "react-i18next";
 import { ActionStats } from "../ui";
+import { ActionShell } from "../ui/action-shell";
 import { DeepLinkAction } from "../ui/deep-link-action";
 
 /**
@@ -16,10 +18,22 @@ import { DeepLinkAction } from "../ui/deep-link-action";
 const WalletWithdrawAction = () => {
   const { t } = useTranslation();
   const { data, isLoading, isError, refetch } = useGetBalanceQuery();
+  const { isChild, ownerEmail } = useAccountType();
 
   const withdrawable = (data?.items ?? []).filter((item) =>
     [ENUM_WALLETS_TYPE.PROFIT, ENUM_WALLETS_TYPE.DEPOSIT].includes(item.wallet),
   );
+
+  // Вывод делает только мейн: дочернему — объяснение без перехода
+  if (isChild) {
+    return (
+      <ActionShell
+        title={t("chat_actions.wallet_withdraw.title", "Вывод средств")}
+      >
+        <TeamNotice text={t("team.hints.withdraw", { email: ownerEmail })} />
+      </ActionShell>
+    );
+  }
 
   return (
     <DeepLinkAction

@@ -33,6 +33,8 @@ export interface IBloggerOfferCard {
   post_link?: string;
   post_deeplink: string;
   cancel_reason?: string;
+  /** Исполнитель заказа: у мейна — он сам или дочерний */
+  executor?: { id: string; email: string } | null;
 }
 
 export interface IBloggerOffers {

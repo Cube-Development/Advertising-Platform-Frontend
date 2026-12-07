@@ -9,12 +9,15 @@ interface Props {
   dispatch: AppDispatch;
   trigger: ReturnType<typeof walletAPI.useLazyGetHistoryQuery>[0];
   language: ILanguage;
+  /** Фильтр мейна, открытый на странице истории: иначе в список попадут чужие строки */
+  userIds?: string[];
 }
 
 export const invalidateHistory = async ({
   dispatch,
   trigger,
   language,
+  userIds = [],
 }: Props) => {
   // 1. Получаем page=1
   const params = {
@@ -22,6 +25,7 @@ export const invalidateHistory = async ({
     elements_on_page: INTERSECTION_ELEMENTS.HISTORY,
     language: language?.id || USER_LANGUAGES_LIST[0].id,
     date_sort: dateSortingTypes.decrease,
+    user_ids: userIds,
     __isWebsocket: true,
   };
   await trigger(params).unwrap();

@@ -1580,7 +1580,8 @@
       "user_data": "Foydalanuvchi ma'lumotlari",
       "change_password": "Parolni o'zgartirish",
       "change_notifications": "Bildirishnoma sozlamalari",
-      "organization_data": "Tashkilot ma'lumotlari"
+      "organization_data": "Tashkilot ma'lumotlari",
+      "team": "Jamoa"
     },
     "back": "Orqaga",
     "account_block": {
@@ -4501,6 +4502,70 @@
     "organization": {
       "title": "Tashkilot ma'lumotlari",
       "subtitle": "Hisob-fakturalar va hujjatlar uchun rekvizitlar"
+    }
+  },
+  "team": {
+    "child_badge": {
+      "title": "Quyi akkaunt"
+    },
+    "wallet": {
+      "shared": "Asosiy akkaunt {{email}} bilan umumiy hamyon"
+    },
+    "withdraw": {
+      "title": "Pul yechib olish mavjud emas"
+    },
+    "hints": {
+      "withdraw": "Pul yechib olish faqat asosiy akkaunt {{email}} uchun mavjud",
+      "create_org": "Tashkilotni asosiy akkaunt {{email}} qo‘shadi",
+      "organization_readonly": "Tashkilotni asosiy akkaunt {{email}} qo‘shadi va o‘zgartiradi. Bu yerda faqat ko‘rish mumkin",
+      "ecp_owner_key": "Asosiy akkaunt {{email}} tashkilotining ERI kaliti bilan kiring",
+      "sign_invoice_owner": "Hisob-fakturani asosiy akkaunt {{email}} imzolaydi",
+      "team_order_actions": "Quyi akkaunt {{email}} buyurtmasi: uni faqat ijrochi qabul qilishi, rad etishi va e’lon qilishi mumkin"
+    },
+    "organization": {
+      "owner_title": "Asosiy akkaunt tashkiloti",
+      "absent_title": "Tashkilot qo‘shilmagan"
+    },
+    "errors": {
+      "cannot_withdraw": "Pul yechib olish faqat asosiy akkaunt uchun mavjud",
+      "cannot_create_org": "Tashkilotni asosiy akkaunt qo‘shadi",
+      "permission_required": "Hisob-fakturani imzolash huquqi yo‘q: uni asosiy akkaunt beradi",
+      "ecp_mismatch": "ERI asosiy akkaunt tashkilotiga tegishli emas"
+    },
+    "filter": {
+      "title": "Akkauntlar",
+      "all": "Barcha akkauntlar",
+      "me": "Mening akkauntim"
+    },
+    "history": {
+      "account": "Akkaunt",
+      "you": "Siz"
+    },
+    "offers": {
+      "executor": "Ijrochi"
+    },
+    "members": {
+      "title": "Jamoa",
+      "subtitle": "Quyi akkauntlar hamyoningizdan foydalanadi, uni to‘ldiradi va tashkilotingiz bilan ishlaydi. Ularni Blogix administratori bog‘laydi va bloklaydi",
+      "empty": "Quyi akkauntlar yo‘q",
+      "error": "Jamoani yuklab bo‘lmadi. Qayta urinish",
+      "role": "Rol",
+      "created": "Bog‘langan",
+      "status": {
+        "active": "Faol",
+        "banned": "Bloklangan"
+      },
+      "permission": {
+        "sign_invoice": "O‘z buyurtmalari bo‘yicha hisob-faktura va dalolatnomalarni imzolaydi",
+        "sign_invoice_hint": "Imzolash uchun tashkilotingiz ERI kerak. Didoxda quyi akkaunt tashkilotning barcha hujjatlarini ko‘radi",
+        "granted": "Imzolash huquqi berildi: {{email}}",
+        "revoked": "Imzolash huquqi olib tashlandi: {{email}}",
+        "error": "Huquqni o‘zgartirib bo‘lmadi"
+      }
+    },
+    "blocked": {
+      "title": "Akkaunt bloklangan",
+      "description": "Akkauntga kirish administrator tomonidan yopilgan. Sababini bilish uchun qo‘llab-quvvatlash xizmatiga yozing"
     }
   }
 }

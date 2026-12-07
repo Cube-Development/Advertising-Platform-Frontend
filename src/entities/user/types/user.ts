@@ -1,6 +1,7 @@
 import { ENUM_LANGUAGES_NUM } from "@shared/languages";
 import { ENUM_ROLES } from "../config";
 import { IPasswordData } from "./password";
+import { ENUM_TEAM_PERMISSION, ITeamOwner } from "./team";
 import { ENUM_ORGANIZATION_STATUS } from "@entities/organization";
 
 export interface IUser {
@@ -21,6 +22,13 @@ export interface IUser {
   new_password: string;
   accept_password: string;
   created?: string;
+  /** Id мейна: задан только у дочернего */
+  team_owner_id?: string | null;
+  team_owner?: ITeamOwner | null;
+  /** Число дочерних: больше 0 только у мейна */
+  team_members_count?: number;
+  /** Права дочернего; у остальных пусто */
+  team_permissions?: ENUM_TEAM_PERMISSION[];
 }
 
 export interface IUserData {

@@ -1,4 +1,10 @@
-import { ENUM_ROLES, loginEcp, offerSign } from "@entities/user";
+import {
+  ENUM_ROLES,
+  getTeamError,
+  loginEcp,
+  offerSign,
+  useAccountType,
+} from "@entities/user";
 import { Certificate, useCryptoCertificates } from "@shared/api";
 import { ENUM_COOKIES_TYPES } from "@shared/config";
 import { useAppDispatch, useAppSelector } from "@shared/hooks";
@@ -10,7 +16,7 @@ import {
   useGetTimestampMutation,
   useGetTokenByCertificateMutation,
 } from "../api";
-import { parseCertificateAlias } from "../helpers";
+import { isCertificateOfOrganization, parseCertificateAlias } from "../helpers";
 import { ENUM_ORGANIZATION_STATUS, IGetMyOrganizationResponse } from "../types";
 import { useCreateOrganization } from "./useCreateOrganization";
 
@@ -19,6 +25,7 @@ export const useDigitalLoginByCertificate = () => {
   const { toast } = useToast();
   const dispatch = useAppDispatch();
   const { role } = useAppSelector((state) => state.user);
+  const { isChild } = useAccountType();
 
   const { loadKey, createSignature } = useCryptoCertificates();
   const [getTimestamp, { isLoading: isLoadingLogin }] =
@@ -39,6 +46,12 @@ export const useDigitalLoginByCertificate = () => {
       // Получаем ПИНФЛ из выбранного сертификата
       const certInfo = parseCertificateAlias(certificate!.alias);
       const pnflFromCert = certInfo?.uid || certInfo.pnfl;
+
+      // Дочерний подписывает от организации мейна: чужой ключ не загружаем
+      if (isChild && !isCertificateOfOrganization(certInfo, organization)) {
+        toast({ variant: "error", title: t("team.errors.ecp_mismatch") });
+        return;
+      }
 
       // Шаг 1: Загрузка ключа
       const keyId = await loadKey(certificate);
@@ -66,8 +79,8 @@ export const useDigitalLoginByCertificate = () => {
         tokenResponse?.token,
       );
 
-      // Шаг 5: Создание организации
-      await create(organization);
+      // Шаг 5: Создание организации (дочернему нельзя: организация мейна уже есть)
+      if (!isChild) await create(organization);
 
       // Шаг 6: Проверка подписи
       if (
@@ -94,9 +107,10 @@ export const useDigitalLoginByCertificate = () => {
       dispatch(loginEcp());
     } catch (err: any) {
       const errorMessage =
-        err?.data?.error?.message === "Unique violation error"
+        getTeamError(err)?.key ??
+        (err?.data?.error?.message === "Unique violation error"
           ? "toasts.organization.create.unique"
-          : "toasts.organization.login.error";
+          : "toasts.organization.login.error");
 
       toast({
         variant: "error",

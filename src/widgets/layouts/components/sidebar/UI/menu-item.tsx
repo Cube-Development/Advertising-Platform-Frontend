@@ -1,5 +1,5 @@
 import { FC } from "react";
-import { IMenuItem } from "../../header/model";
+import { IMenuItem, useLockedMenuPath } from "../../header/model";
 import { cn, Tooltip, TooltipContent, TooltipTrigger } from "@shared/ui";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
@@ -16,6 +16,7 @@ export const MenuItem: FC<IMenuItemProps> = ({
   isActive,
 }) => {
   const { t } = useTranslation();
+  const { getLockHint } = useLockedMenuPath();
   return (
     <Tooltip>
       <TooltipTrigger asChild>
@@ -51,15 +52,26 @@ export const MenuItem: FC<IMenuItemProps> = ({
           </div>
           {item.subItems && (
             <ul className="grid ">
-              {item.subItems.map((page, index) => (
-                <Link
-                  to={page.path!}
-                  key={index}
-                  className="px-4 py-2 text-xs cursor-pointer hover:bg-accent"
-                >
-                  <li>{t(page.title || "")}</li>
-                </Link>
-              ))}
+              {item.subItems.map((page, index) =>
+                getLockHint(page.path) ? (
+                  <li
+                    key={index}
+                    className="px-4 py-2 text-xs opacity-50 cursor-not-allowed"
+                    title={getLockHint(page.path)!}
+                    aria-disabled
+                  >
+                    {t(page.title || "")}
+                  </li>
+                ) : (
+                  <Link
+                    to={page.path!}
+                    key={index}
+                    className="px-4 py-2 text-xs cursor-pointer hover:bg-accent"
+                  >
+                    <li>{t(page.title || "")}</li>
+                  </Link>
+                ),
+              )}
             </ul>
           )}
         </div>

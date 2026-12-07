@@ -4,12 +4,15 @@ import {
   IEventsData,
   IPasswordData,
   IProfileData,
+  ISetTeamMemberPermissionsRequest,
+  ITeamMember,
+  ITeamMembersResponse,
   IUser,
   IUserData,
 } from "@entities/user";
 import { authApi } from "@shared/api/blogix/authApi";
 import { baseApi } from "@shared/api/blogix/baseApi";
-import { USER_DATA, USER_ME } from "@shared/api/tags";
+import { USER_DATA, USER_ME, USER_TEAM } from "@shared/api/tags";
 import { ENUM_LANGUAGES_NUM } from "@shared/languages";
 
 type RegisterReq = {
@@ -149,6 +152,27 @@ export const userAPI = authApi.injectEndpoints({
       }),
       providesTags: [USER_ME],
     }),
+    // Дочерние текущего пользователя; у дочернего и без команды — пусто
+    getTeam: build.query<ITeamMember[], void>({
+      query: () => ({
+        url: `/users/team`,
+        method: `GET`,
+      }),
+      transformResponse: (response: ITeamMembersResponse) =>
+        response?.members ?? [],
+      providesTags: [USER_TEAM],
+    }),
+    setTeamMemberPermissions: build.mutation<
+      ITeamMember,
+      ISetTeamMemberPermissionsRequest
+    >({
+      query: ({ member_id, permissions }) => ({
+        url: `/users/team/${member_id}/permissions`,
+        method: `PUT`,
+        body: { permissions },
+      }),
+      invalidatesTags: [USER_TEAM],
+    }),
 
     getProfile: build.query<IProfileData, void>({
       query: () => ({
@@ -207,6 +231,8 @@ export const {
   useLogoutMutation,
   useGetUserMutation,
   useGetUserQueryQuery,
+  useGetTeamQuery,
+  useSetTeamMemberPermissionsMutation,
   useUpdateRoleMutation,
   useChangeLanguageMutation,
   useGetProfileQuery,

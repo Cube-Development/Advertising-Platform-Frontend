@@ -42,6 +42,7 @@ import {
   AGENCY_PROJECTS_PUBLISHER,
   AGENCY_PROJECTS_MANAGER,
   USER_ME,
+  USER_TEAM,
   CART_SHORT,
   POST_ORDER,
 } from "@shared/api/tags";
@@ -60,6 +61,7 @@ export const authApi = createApi({
     BLOGGER_CHANNELS,
     USER_DATA,
     USER_ME,
+    USER_TEAM,
     CART_PUB,
     CART_PUB_SHORT,
     BALANCE,

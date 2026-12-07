@@ -5,7 +5,7 @@ import { ChevronDown, GripVertical } from "lucide-react";
 import React, { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
-import { IMenuItems } from "../../../../model";
+import { IMenuItems, useLockedMenuPath } from "../../../../model";
 import styles from "./styles.module.scss";
 
 export const MenuItem: React.FC<IMenuItems> = ({
@@ -16,6 +16,7 @@ export const MenuItem: React.FC<IMenuItems> = ({
   viewsInfo,
 }) => {
   const { t } = useTranslation();
+  const { getLockHint } = useLockedMenuPath();
   const [isActive, setIsActive] = useState<boolean>(
     openTitle === item.item.title,
   );
@@ -109,34 +110,49 @@ export const MenuItem: React.FC<IMenuItems> = ({
         {item?.subItems && (
           <AccordionContent>
             <ul>
-              {item.subItems?.map((subItem) => (
-                <Link
-                  to={subItem.path!}
-                  key={subItem.title}
-                  onClick={() => onChange(item.item.path!)}
-                >
-                  <li className="hover:bg-accent rounded-xl">
+              {item.subItems?.map((subItem) =>
+                getLockHint(subItem.path) ? (
+                  <li
+                    key={subItem.title}
+                    className="opacity-50 cursor-not-allowed rounded-xl"
+                    title={getLockHint(subItem.path)!}
+                    aria-disabled
+                  >
                     <GripVertical
                       size={20}
                       className="text-[var(--Personal-colors-main)]"
                     />
                     {t(subItem.title!)}
-                    {viewsInfo &&
-                      !!viewsInfo?.count &&
-                      !!viewsInfo?.values.find(
-                        (value) => subItem?.type === value?.type,
-                      )?.count && (
-                        <div className={styles.badge}>
-                          <span>
-                            {viewsInfo?.values.find(
-                              (value) => subItem?.type === value?.type,
-                            )?.count || 0}
-                          </span>
-                        </div>
-                      )}
                   </li>
-                </Link>
-              ))}
+                ) : (
+                  <Link
+                    to={subItem.path!}
+                    key={subItem.title}
+                    onClick={() => onChange(item.item.path!)}
+                  >
+                    <li className="hover:bg-accent rounded-xl">
+                      <GripVertical
+                        size={20}
+                        className="text-[var(--Personal-colors-main)]"
+                      />
+                      {t(subItem.title!)}
+                      {viewsInfo &&
+                        !!viewsInfo?.count &&
+                        !!viewsInfo?.values.find(
+                          (value) => subItem?.type === value?.type,
+                        )?.count && (
+                          <div className={styles.badge}>
+                            <span>
+                              {viewsInfo?.values.find(
+                                (value) => subItem?.type === value?.type,
+                              )?.count || 0}
+                            </span>
+                          </div>
+                        )}
+                    </li>
+                  </Link>
+                ),
+              )}
             </ul>
           </AccordionContent>
         )}

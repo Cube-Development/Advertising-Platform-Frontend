@@ -6,6 +6,7 @@ import {
 } from "@entities/organization";
 import {
   ENUM_ROLES,
+  isAccountBlockedError,
   offerSign,
   setIsCommittent,
   setPremiumBalance,
@@ -29,7 +30,7 @@ import { OfferSignModal, useRenderOfferModal } from "@features/organization";
 import { useAppDispatch, useAppSelector } from "@shared/hooks";
 import type { PropsWithChildren } from "react";
 import { useEffect } from "react";
-import { Footer, Header } from "../components";
+import { AccountBlocked, Footer, Header } from "../components";
 
 export const MainLayout = ({ children }: PropsWithChildren) => {
   const { isAuth, role, isAuthEcp } = useAppSelector((state) => state.user);
@@ -73,10 +74,13 @@ export const MainLayout = ({ children }: PropsWithChildren) => {
       skip: !isAuth || !USER_ROLES.includes(role),
     });
 
-  const { data: user, isLoading: isLoadingUser } = useGetUserQueryQuery(
-    undefined,
-    { skip: !isAuth },
-  );
+  const {
+    data: user,
+    isLoading: isLoadingUser,
+    error: userError,
+  } = useGetUserQueryQuery(undefined, { skip: !isAuth });
+  // Бан: 403 на GET /users/me
+  const isBlocked = isAuth && isAccountBlockedError(userError);
 
   useEffect(() => {
     if (balance) {
@@ -137,8 +141,18 @@ export const MainLayout = ({ children }: PropsWithChildren) => {
         </Suspense> */}
         <Header />
         <main className=" user_main main_background">
-          <OfferSignModal open={open} setOpen={setOpen} haveTrigger={false} />
-          {children}
+          {isBlocked ? (
+            <AccountBlocked />
+          ) : (
+            <>
+              <OfferSignModal
+                open={open}
+                setOpen={setOpen}
+                haveTrigger={false}
+              />
+              {children}
+            </>
+          )}
         </main>
         <Footer />
       </section>

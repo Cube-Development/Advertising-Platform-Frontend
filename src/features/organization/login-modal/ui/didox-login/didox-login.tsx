@@ -7,6 +7,7 @@ import {
   useDigitalAuth,
   useGetOrganizationQuery,
 } from "@entities/organization";
+import { TeamNotice, useAccountType } from "@entities/user";
 import { CertificateSelect } from "@features/organization";
 import { Certificate, useCryptoCertificates } from "@shared/api";
 import { CustomBlockData } from "@shared/ui";
@@ -34,6 +35,8 @@ export const DidoxLogin: FC<DidoxLoginProps> = ({ onBack }) => {
     isLoadingPassword,
   } = useDigitalAuth();
   const { data: organization } = useGetOrganizationQuery();
+  // Дочерний входит только ключом организации мейна: вход по паролю Didox скрыт
+  const { isChild, ownerEmail } = useAccountType();
   const {
     register,
     reset,
@@ -118,8 +121,14 @@ export const DidoxLogin: FC<DidoxLoginProps> = ({ onBack }) => {
           </span>
         </div>
 
+        {isChild && (
+          <TeamNotice
+            text={t("team.hints.ecp_owner_key", { email: ownerEmail })}
+          />
+        )}
+
         {/* Auth Method Selection */}
-        <div className="space-y-2">
+        <div className={isChild ? "hidden" : "space-y-2"}>
           <p className="text-sm font-medium text-gray-700 ">
             {t("organization.login.didox.choose_type")}
           </p>

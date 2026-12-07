@@ -9,6 +9,8 @@ import { useWindowWidth } from "@shared/hooks";
 
 interface HistoryCardProps {
   card: IWalletHistory;
+  /** Кто совершил операцию (email или «Вы»): только в истории мейна */
+  accountLabel?: string;
 }
 
 const convertGMTToLocal = (gmtDateTime: string): string => {
@@ -38,19 +40,27 @@ const convertGMTToLocal = (gmtDateTime: string): string => {
   return `${localDay}.${localMonth}.${localYear} ${localHours}:${localMinutes}`;
 };
 
-export const HistoryCard: FC<HistoryCardProps> = ({ card }) => {
+export const HistoryCard: FC<HistoryCardProps> = ({ card, accountLabel }) => {
+  const hasAccount = accountLabel !== undefined;
   const { t } = useTranslation();
   const screen = useWindowWidth();
 
   return (
     <>
       {screen > BREAKPOINT.MD ? (
-        <div className={styles.wrapper}>
+        <div
+          className={`${styles.wrapper} ${hasAccount ? styles.with_account : ""}`}
+        >
           <div className={`truncate ${styles.datetime}`}>
             {card?.transaction_datetime
               ? convertGMTToLocal(card.transaction_datetime)
               : ""}
           </div>
+          {hasAccount && (
+            <div className={`truncate ${styles.info}`} title={accountLabel}>
+              {accountLabel}
+            </div>
+          )}
           <div className={`truncate ${styles.info}`}>
             {card?.transaction_type}
           </div>
@@ -82,6 +92,12 @@ export const HistoryCard: FC<HistoryCardProps> = ({ card }) => {
             </div>
           </div>
           <div className={styles.bottom}>
+            {hasAccount && (
+              <div className={styles.info__row}>
+                <p>{t("team.history.account")}:</p>
+                <span className="truncate">{accountLabel}</span>
+              </div>
+            )}
             <div className={styles.info__row}>
               <p>{t("wallet_history.tab.method")}:</p>
               <span>{card?.way_type}</span>
