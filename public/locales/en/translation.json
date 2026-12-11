@@ -2419,7 +2419,7 @@
         "title": "Withdrawal Amount",
         "default_value": "50 000",
         "placeholder": "Enter withdrawal amount",
-        "description": "Enter the amount to withdraw from your balance. Minimum amount is 50,000 UZS. Maximum amount is 1,000,000,000 UZS."
+        "description": "Enter the amount to withdraw from your balance. Minimum amount is 50,000 UZS. Maximum amount is 12,000,000 UZS."
       },
       "success": {
         "title": "Your request has been successfully processed!",

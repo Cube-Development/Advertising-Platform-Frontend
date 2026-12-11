@@ -7,7 +7,7 @@ export const enum topup {
 export const enum withdrawal {
   commission = 3,
   min = 50000,
-  max = 1000000000,
+  max = 12000000,
 }
 
 export enum paymentTypes {

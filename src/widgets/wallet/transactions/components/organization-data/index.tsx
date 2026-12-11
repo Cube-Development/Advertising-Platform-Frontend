@@ -15,6 +15,7 @@ interface IOrganizationDataProps {
   register: UseFormRegister<IWalletOperations>;
   onSubmit: () => void;
   isLoading?: boolean;
+  amountRules?: typeof TOP_UP_AMOUNT;
 }
 
 export const OrganizationData: FC<IOrganizationDataProps> = ({
@@ -24,6 +25,7 @@ export const OrganizationData: FC<IOrganizationDataProps> = ({
   register,
   onSubmit,
   isLoading = false,
+  amountRules = TOP_UP_AMOUNT,
 }) => {
   const { t } = useTranslation();
   const { isAuthEcp, isCommittent } = useAppSelector((state) => state.user);
@@ -37,7 +39,7 @@ export const OrganizationData: FC<IOrganizationDataProps> = ({
       {isAuthEcp || isCommittent ? (
         <form className="grid grid-flow-row gap-5" onSubmit={onSubmit}>
           <CustomInput
-            {...register!("amount", { ...TOP_UP_AMOUNT(t) })}
+            {...register!("amount", { ...amountRules(t) })}
             maxLength={12}
             label={amountText?.title}
             information={amountText?.description}

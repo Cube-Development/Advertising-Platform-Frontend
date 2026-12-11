@@ -3,6 +3,7 @@ import {
   ENUM_WALLETS_TYPE,
   GuideWithdraw,
   IWalletOperations,
+  WITHDRAW_AMOUNT,
   WithdrawSuccessCard,
 } from "@entities/wallet";
 import { DownloadInvoice, WalletsBar } from "@features/wallet";
@@ -122,6 +123,7 @@ export const Withdrawal: FC = () => {
                       )}
                       <OrganizationData
                         amountTitle={"wallet.withdraw.amount"}
+                        amountRules={WITHDRAW_AMOUNT}
                         formState={formState}
                         register={register}
                         errors={errors}

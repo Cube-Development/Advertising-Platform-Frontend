@@ -2419,7 +2419,7 @@
         "title": "Yechib olinadigan summa",
         "default_value": "50 000",
         "placeholder": "Yechib olinadigan summani kiriting",
-        "description": "Balansdan yechib olinadigan summani kiriting. Minimal summa 50 000 so‘m. Maksimal summa 1 000 000 000 so‘m."
+        "description": "Balansdan yechib olinadigan summani kiriting. Minimal summa 50 000 so‘m. Maksimal summa 12 000 000 so‘m."
       },
       "success": {
         "title": "So‘rovingiz muvaffaqiyatli qabul qilindi!",

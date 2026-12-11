@@ -16,7 +16,7 @@ import {
   isValidPNFL,
 } from "@shared/utils";
 import { TFunction } from "i18next";
-import { topup } from "./config";
+import { topup, withdrawal } from "./config";
 
 export const selfEmployed: IBlockData = {
   title: "add_profile.basic_info.basic_info",
@@ -255,6 +255,19 @@ export const TOP_UP_AMOUNT = (t: TFunction) => ({
     max: (value: string | number) =>
       Number(formatWithOutSpaces(value.toString())) <= topup.max ||
       `${t("wallet.amount.max")} - ${topup.max.toLocaleString()} ${t("symbol")}`,
+  },
+});
+
+export const WITHDRAW_AMOUNT = (t: TFunction) => ({
+  required: t("wallet.amount.required"),
+  validate: {
+    min: (value: string | number) =>
+      Number(formatWithOutSpaces(value.toString())) >= withdrawal.min ||
+      `${t("wallet.amount.min")} - ${withdrawal.min.toLocaleString()} ${t("symbol")}`,
+
+    max: (value: string | number) =>
+      Number(formatWithOutSpaces(value.toString())) <= withdrawal.max ||
+      `${t("wallet.amount.max")} - ${withdrawal.max.toLocaleString()} ${t("symbol")}`,
   },
 });
 
