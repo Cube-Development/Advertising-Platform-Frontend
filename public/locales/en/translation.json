@@ -2589,7 +2589,14 @@
   },
   "create_order": {
     "create_order": "Order Placement",
-    "format_unavailable": "The format is outdated. Go back to the cart and choose another",
+    "format_unavailable": "The format is no longer available. Change the format",
+    "change_format": {
+      "button": "Format",
+      "button_unavailable": "Change format",
+      "title": "Choose a format",
+      "current": "Current",
+      "empty": "The channel has no available formats"
+    },
     "name": {
       "title": "What shall we name the advertising campaign?",
       "default_value": "Enter a name..."
@@ -3621,7 +3628,14 @@
       "create_order": {
         "error": "Error occurred"
       },
-      "format_unavailable": "Go to the cart and check the formats",
+      "format_unavailable": "Some formats in the project are unavailable. Change them in step 3",
+      "change_format": {
+        "success": "Format changed",
+        "format_not_found": "This format is no longer available, choose another",
+        "project_paid": "The project has already been paid",
+        "order_not_found": "Order not found, the order list has been updated",
+        "error": "Failed to change the format"
+      },
       "channels": {
         "error": "You need to add channels to the cart first"
       }

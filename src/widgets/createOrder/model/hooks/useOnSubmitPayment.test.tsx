@@ -11,7 +11,7 @@ import { act, renderHook } from "@testing-library/react";
 import { ReactNode } from "react";
 import { Provider } from "react-redux";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { useOnSubmitPayment } from "./useOnSubmitPayment";
+import { IPaymentOptions, useOnSubmitPayment } from "./useOnSubmitPayment";
 
 const PROJECT_ID = "00000000-0000-4000-8600-000000000321";
 const DISCOUNT = {
@@ -28,8 +28,17 @@ const ok = () => ({ unwrap: () => Promise.resolve({ success: true }) });
 const createPayment = vi.fn(ok);
 const uploadFilesAndMedia = vi.fn(async () => undefined);
 const toast = vi.fn();
+const invalidateTags = vi.fn((tags: string[]) => ({
+  type: "test/invalidateTags",
+  payload: tags,
+}));
 
-vi.mock("@entities/project", () => ({
+vi.mock("@entities/project", async () => ({
+  ...(await import("@entities/project/helpers/isOrderFormatUnavailable")),
+  // vi.mock поднимается выше объявлений: обращаемся к моку лениво
+  advProjectsAPI: {
+    util: { invalidateTags: (tags: string[]) => invalidateTags(tags) },
+  },
   ENUM_AGENCY_PROJECT_STATUS: {},
   ENUM_AGENCY_PROJECT_TYPES: {},
   ENUM_PROJECT_TYPES: {},
@@ -67,6 +76,11 @@ vi.mock("@shared/hooks", async () => {
 
 vi.mock("@shared/ui", () => ({ useToast: () => ({ toast }) }));
 
+vi.mock("@shared/api", () => ({
+  CREATE_PROJECT_DATES: "CREATE_PROJECT_DATES",
+  CREATE_PROJECT_AMOUNT: "CREATE_PROJECT_AMOUNT",
+}));
+
 vi.mock("react-router-dom", () => ({ useNavigate: () => vi.fn() }));
 
 const setupStore = () =>
@@ -81,15 +95,20 @@ const renderPayment = (store: ReturnType<typeof setupStore>) =>
     ),
   });
 
-const pay = async (result: {
-  current: ReturnType<typeof useOnSubmitPayment>;
-}) => {
+const pay = async (
+  result: {
+    current: ReturnType<typeof useOnSubmitPayment>;
+  },
+  options?: IPaymentOptions,
+) => {
   let isPaid = false;
   await act(async () => {
     isPaid = await result.current.payment(
       { ...FORM, wallet_type: ENUM_WALLETS_TYPE.DEPOSIT },
       PROJECT_ID,
       ENUM_ROLES.ADVERTISER,
+      false,
+      options,
     );
   });
   return isPaid;
@@ -100,6 +119,7 @@ beforeEach(() => {
   createPayment.mockClear();
   uploadFilesAndMedia.mockClear();
   toast.mockClear();
+  invalidateTags.mockClear();
 });
 
 describe("useOnSubmitPayment — промокод в оплате", () => {
@@ -184,6 +204,51 @@ describe("useOnSubmitPayment — промокод в оплате", () => {
     expect(store.getState().promocode.code).toBeNull();
     expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({ title: "toasts.cart.promocode.expired" }),
+    );
+  });
+});
+
+describe("useOnSubmitPayment — заказ с удалённым форматом", () => {
+  const FORMAT_ERROR = {
+    status: 400,
+    data: {
+      success: false,
+      message: "Order format is not available, select another format",
+      value: "order-1,order-2",
+    },
+  };
+
+  test("промокод остаётся, заказы и сумма обновляются, один тост и возврат к датам", async () => {
+    const store = setupStore();
+    store.dispatch(
+      seedPromocode({
+        code: "AUTUMN",
+        projectId: PROJECT_ID,
+        discount: DISCOUNT,
+      }),
+    );
+    createPayment.mockImplementationOnce(() => ({
+      unwrap: () => Promise.reject(FORMAT_ERROR),
+    }));
+    const onFormatUnavailable = vi.fn();
+    const { result } = renderPayment(store);
+
+    expect(await pay(result, { onFormatUnavailable })).toBe(false);
+
+    expect(store.getState().promocode).toMatchObject({
+      code: "AUTUMN",
+      projectId: PROJECT_ID,
+    });
+    expect(invalidateTags).toHaveBeenCalledWith([
+      "CREATE_PROJECT_DATES",
+      "CREATE_PROJECT_AMOUNT",
+    ]);
+    expect(onFormatUnavailable).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledTimes(1);
+    expect(toast).toHaveBeenCalledWith(
+      expect.objectContaining({
+        title: "toasts.create_order.format_unavailable",
+      }),
     );
   });
 });

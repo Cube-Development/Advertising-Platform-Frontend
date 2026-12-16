@@ -4,6 +4,7 @@ import {
   IPostChannel,
 } from "@entities/project";
 import {
+  ChangeOrderFormat,
   ContinueOrder,
   CustomCalendar,
   OrderCard,
@@ -32,6 +33,7 @@ interface CreateOrderDatetimeProps {
   getValues: UseFormGetValues<ICreatePostForm>;
   formState: ICreatePostForm;
   role: ENUM_ROLES;
+  projectId: string;
 }
 
 export const CreateOrderDatetime: FC<CreateOrderDatetimeProps> = ({
@@ -42,8 +44,11 @@ export const CreateOrderDatetime: FC<CreateOrderDatetimeProps> = ({
   getValues,
   formState,
   role,
+  projectId,
 }) => {
   const { t } = useTranslation();
+  // Формат меняет только рекламодатель: тарифные проекты бэкенд не даёт (403)
+  const canChangeFormat = role === ENUM_ROLES.ADVERTISER;
   const { toast } = useToast();
   const { resetDates, resetTimes, resetDateAndTime } = useResetOrderDatetime(
     getValues,
@@ -136,11 +141,16 @@ export const CreateOrderDatetime: FC<CreateOrderDatetimeProps> = ({
         </div>
         <div className={styles.content}>
           <div className={styles.cards}>
-            {cards?.map((card, index) => (
+            {cards?.map((card) => (
               <OrderCard
                 card={card}
                 cards={cards}
-                key={index}
+                key={card.id}
+                formatAction={
+                  canChangeFormat ? (
+                    <ChangeOrderFormat card={card} projectId={projectId} />
+                  ) : undefined
+                }
                 CustomCalendar={CustomCalendar}
                 TimeList={TimeSlider}
                 setValue={setValue}

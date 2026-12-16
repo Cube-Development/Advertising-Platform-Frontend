@@ -52,11 +52,13 @@ export const CreateOrderBlock: FC<CreateOrderBlockProps> = () => {
   const orders = projectChannels?.orders || [];
   const hasUnavailableFormat = orders.some((order) => order.format_unavailable);
 
+  // Оплата заблокирована удалённым форматом: тост и к датам, где у заказа кнопка смены
   const notifyUnavailableFormat = () => {
     toast({
       variant: "error",
       title: t("toasts.create_order.format_unavailable"),
     });
+    scrollToSection("datetime");
   };
 
   const { register, getValues, handleSubmit, setValue, formState } =
@@ -71,6 +73,7 @@ export const CreateOrderBlock: FC<CreateOrderBlockProps> = () => {
     projectId,
     role,
     totalAmount: totalPrice?.amount || 0,
+    isBlocked: hasUnavailableFormat,
   });
 
   const { checkBalance } = useCheckBalance(
@@ -113,7 +116,10 @@ export const CreateOrderBlock: FC<CreateOrderBlockProps> = () => {
       !formState?.isDownloadPosts
     ) {
       if (checkBalance()) {
-        await payment(formData, projectId, role);
+        await payment(formData, projectId, role, false, {
+          // Формат удалили после загрузки экрана — к датам, где заказ подсветится
+          onFormatUnavailable: () => scrollToSection("datetime"),
+        });
       }
     }
   };
@@ -195,6 +201,7 @@ export const CreateOrderBlock: FC<CreateOrderBlockProps> = () => {
               getValues={getValues}
               formState={formState}
               role={role}
+              projectId={projectId}
             />
 
             {role === ENUM_ROLES.AGENCY && (

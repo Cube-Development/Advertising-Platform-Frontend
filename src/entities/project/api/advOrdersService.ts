@@ -176,6 +176,24 @@ export const advProjectsAPI = authApi.injectEndpoints({
         body: body,
       }),
     }),
+    // Формат одного заказа неоплаченного проекта; даты, пост и время не меняются
+    changeOrderFormat: build.mutation<
+      { success: boolean },
+      { order_id: string; format: number }
+    >({
+      query: (body) => ({
+        url: `/order/format`,
+        method: "PUT",
+        body: body,
+      }),
+      // Заказы (format_unavailable) и сумма проекта пересчитываются на бэке.
+      // RTK Query инвалидирует теги и при ошибке с телом (400) — там ничего не
+      // поменялось, экран обновляет сама фича, если нужно
+      invalidatesTags: (_result, error) =>
+        error
+          ? []
+          : [CREATE_PROJECT_DATES, CREATE_PROJECT_AMOUNT, ADV_PROJECTS],
+    }),
     getProjectAmount: build.query<{ amount: number }, { project_id: string }>({
       query: (params) => ({
         url: `/order/project/amount`,
@@ -587,6 +605,7 @@ export const {
   useCreatePostMutation,
   useCreateUniquePostMutation,
   useCreateOrderDatesMutation,
+  useChangeOrderFormatMutation,
   useGetProjectAmountQuery,
   useAcceptOrderMutation,
   useApproveAdvManagerProjectMutation,

@@ -11,6 +11,10 @@ export interface PostFormats {
 
 export interface IPostChannel {
   id: string;
+  /** Канал заказа: по нему берём форматы из `/channel-page/` */
+  channel_id: string;
+  /** Текущий формат заказа (код). У канала его уже может не быть — см. format_unavailable */
+  format: number;
   avatar: string;
   name: string;
   category: string;

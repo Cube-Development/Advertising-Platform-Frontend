@@ -2589,7 +2589,14 @@
   },
   "create_order": {
     "create_order": "Buyurtmani rasmiylashtirish",
-    "format_unavailable": "Format eskirgan. Savatga qaytib, boshqa formatni tanlang",
+    "format_unavailable": "Format endi mavjud emas. Formatni almashtiring",
+    "change_format": {
+      "button": "Format",
+      "button_unavailable": "Formatni almashtirish",
+      "title": "Formatni tanlang",
+      "current": "Joriy",
+      "empty": "Kanalda mavjud formatlar yo'q"
+    },
     "name": {
       "title": "Reklama kampaniyasini qanday nomlaymiz?",
       "default_value": "Nomi kiriting..."
@@ -3621,7 +3628,14 @@
       "create_order": {
         "error": "Xatolik yuz berdi"
       },
-      "format_unavailable": "Savatga o'ting va formatlarni tekshiring",
+      "format_unavailable": "Loyihada mavjud bo'lmagan formatlar bor. Ularni 3-qadamda almashtiring",
+      "change_format": {
+        "success": "Format almashtirildi",
+        "format_not_found": "Bu format endi mavjud emas, boshqasini tanlang",
+        "project_paid": "Loyiha allaqachon to'langan",
+        "order_not_found": "Buyurtma topilmadi, buyurtmalar ro'yxati yangilandi",
+        "error": "Formatni almashtirib bo'lmadi"
+      },
       "channels": {
         "error": "Avval savatga kanallarni qoʻshish kerak"
       }

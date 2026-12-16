@@ -38,7 +38,7 @@ import {
 import { formatDateToRuString } from "@shared/utils";
 import clsx from "clsx";
 import { X } from "lucide-react";
-import { FC, useEffect, useState } from "react";
+import { FC, ReactNode, useEffect, useState } from "react";
 import { UseFormGetValues, UseFormSetValue } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
@@ -52,6 +52,8 @@ interface PostPlatformProps {
   setValue: UseFormSetValue<ICreatePostForm>;
   getValues: UseFormGetValues<ICreatePostForm>;
   formState: ICreatePostForm;
+  /** Действие с форматом заказа (смена формата) — передаёт виджет */
+  formatAction?: ReactNode;
 }
 
 export const OrderCard: FC<PostPlatformProps> = ({
@@ -62,6 +64,7 @@ export const OrderCard: FC<PostPlatformProps> = ({
   setValue,
   getValues,
   formState,
+  formatAction,
 }) => {
   const { t } = useTranslation();
   const screen = useWindowWidth();
@@ -139,7 +142,12 @@ export const OrderCard: FC<PostPlatformProps> = ({
               : null}
           </div>
         </div>
-        <div className={styles.footer}>
+        <div
+          className={clsx(
+            styles.footer,
+            formatAction && styles.footer_with_action,
+          )}
+        >
           <div className={styles.type}>
             <CustomCalendar
               onChange={handleChangeDate}
@@ -165,6 +173,11 @@ export const OrderCard: FC<PostPlatformProps> = ({
               platform={card.platform}
             />
           </div>
+          {formatAction && (
+            <div className={clsx(styles.type, styles.action)}>
+              {formatAction}
+            </div>
+          )}
           <AlertDialog open={isDialogOpen} onOpenChange={setIsDialogOpen}>
             <AlertDialogTrigger asChild>
               <div className={styles.data}>

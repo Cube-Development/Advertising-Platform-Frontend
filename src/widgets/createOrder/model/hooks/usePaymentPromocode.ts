@@ -1,3 +1,4 @@
+import { isOrderFormatUnavailable } from "@entities/project";
 import { ENUM_ROLES } from "@entities/user";
 import {
   getPromocodeError,
@@ -16,6 +17,11 @@ interface Props {
   projectId: string;
   role: ENUM_ROLES;
   totalAmount: number;
+  /**
+   * В проекте есть заказ с удалённым форматом: бэкенд заведомо ответит 400 без
+   * скидки. Не проверяем, пока формат не сменят — код при этом остаётся
+   */
+  isBlocked?: boolean;
 }
 
 /**
@@ -28,6 +34,7 @@ export const usePaymentPromocode = ({
   projectId,
   role,
   totalAmount,
+  isBlocked = false,
 }: Props) => {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -38,7 +45,7 @@ export const usePaymentPromocode = ({
   const isActive = role === ENUM_ROLES.ADVERTISER && !!code;
 
   useEffect(() => {
-    if (!isActive || !code || !totalAmount) return;
+    if (!isActive || !code || !totalAmount || isBlocked) return;
 
     // Ответ после ухода со страницы или нового пересчёта уже не про неё: без тоста и записи
     let isStale = false;
@@ -50,6 +57,12 @@ export const usePaymentPromocode = ({
       })
       .catch((err: unknown) => {
         if (isStale) return;
+        // Формат удалили после загрузки экрана: отказ не по коду — код остаётся,
+        // скидку не показываем, пока формат не сменят
+        if (isOrderFormatUnavailable(err)) {
+          dispatch(setPromocodeDiscount({ ...target, discount: null }));
+          return;
+        }
         // Сеть, 5xx — код не отвергнут: остаётся и уйдёт в оплату, бэкенд проверит его
         // там сам. Скидку не показываем: баланс сверяется с полной суммой — с запасом
         if (!isPromocodeRejected(err)) {
@@ -65,7 +78,7 @@ export const usePaymentPromocode = ({
     return () => {
       isStale = true;
     };
-  }, [isActive, projectId, totalAmount]);
+  }, [isActive, projectId, totalAmount, isBlocked]);
 
   return {
     payableAmount: isActive && discount ? discount.amount_after : totalAmount,

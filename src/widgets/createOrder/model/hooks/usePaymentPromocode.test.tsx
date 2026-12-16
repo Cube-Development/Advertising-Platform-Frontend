@@ -38,6 +38,11 @@ vi.mock("@shared/hooks", async () => {
 
 vi.mock("@shared/ui", () => ({ useToast: () => ({ toast }) }));
 
+// Только хелпер ошибки: баррель сущности тянет API и UI
+vi.mock("@entities/project", async () => ({
+  ...(await import("@entities/project/helpers/isOrderFormatUnavailable")),
+}));
+
 const setupStore = () =>
   configureStore({
     reducer: { [promocodeSlice.reducerPath]: promocodeSlice.reducer },
@@ -46,10 +51,16 @@ const setupStore = () =>
 const renderPromocode = (
   store: ReturnType<typeof setupStore>,
   role = ENUM_ROLES.ADVERTISER,
+  isBlocked = false,
 ) =>
   renderHook(
     () =>
-      usePaymentPromocode({ projectId: PROJECT_ID, role, totalAmount: 1000 }),
+      usePaymentPromocode({
+        projectId: PROJECT_ID,
+        role,
+        totalAmount: 1000,
+        isBlocked,
+      }),
     {
       wrapper: ({ children }: { children: ReactNode }) => (
         <Provider store={store}>{children}</Provider>
@@ -185,5 +196,88 @@ describe("usePaymentPromocode — проверка на оплате не уда
     expect(toast).toHaveBeenCalledWith(
       expect.objectContaining({ title: "toasts.cart.promocode.expired" }),
     );
+  });
+});
+
+describe("usePaymentPromocode — заказ с удалённым форматом", () => {
+  test("пока формат не сменили, код не проверяется и остаётся", () => {
+    const store = setupStore();
+    store.dispatch(
+      seedPromocode({
+        code: "AUTUMN",
+        projectId: PROJECT_ID,
+        discount: DISCOUNT,
+      }),
+    );
+    renderPromocode(store, ENUM_ROLES.ADVERTISER, true);
+
+    expect(checkPayment).not.toHaveBeenCalled();
+    expect(store.getState().promocode.code).toBe("AUTUMN");
+    expect(toast).not.toHaveBeenCalled();
+  });
+
+  test("формат сменили — проверка кода запускается и скидка возвращается", async () => {
+    const store = setupStore();
+    store.dispatch(
+      seedPromocode({
+        code: "AUTUMN",
+        projectId: PROJECT_ID,
+        discount: DISCOUNT,
+      }),
+    );
+    const { result, rerender } = renderHook(
+      ({ isBlocked }: { isBlocked: boolean }) =>
+        usePaymentPromocode({
+          projectId: PROJECT_ID,
+          role: ENUM_ROLES.ADVERTISER,
+          totalAmount: 1000,
+          isBlocked,
+        }),
+      {
+        initialProps: { isBlocked: true },
+        wrapper: ({ children }: { children: ReactNode }) => (
+          <Provider store={store}>{children}</Provider>
+        ),
+      },
+    );
+    expect(checkPayment).not.toHaveBeenCalled();
+
+    rerender({ isBlocked: false });
+
+    expect(checkPayment).toHaveBeenCalledWith({
+      project_id: PROJECT_ID,
+      promocode: "AUTUMN",
+    });
+    await waitFor(() => expect(result.current.payableAmount).toBe(900));
+  });
+
+  test("формат удалили после загрузки: код остаётся, скидки нет, тоста нет", async () => {
+    const store = setupStore();
+    store.dispatch(
+      seedPromocode({
+        code: "AUTUMN",
+        projectId: PROJECT_ID,
+        discount: DISCOUNT,
+      }),
+    );
+    checkPayment.mockImplementationOnce(() => ({
+      unwrap: () =>
+        Promise.reject({
+          status: 400,
+          data: {
+            message: "Order format is not available, select another format",
+            value: "order-1",
+          },
+        }),
+    }));
+    const { result } = renderPromocode(store);
+    await flush();
+
+    expect(store.getState().promocode).toMatchObject({
+      code: "AUTUMN",
+      discount: null,
+    });
+    expect(result.current.payableAmount).toBe(1000);
+    expect(toast).not.toHaveBeenCalled();
   });
 });

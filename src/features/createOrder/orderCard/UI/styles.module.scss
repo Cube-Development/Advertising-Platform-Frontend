@@ -147,6 +147,19 @@
       justify-content: stretch;
     }
 
+    // Ячейка смены формата — между временем и «See post»
+    &.footer_with_action {
+      grid-template: 1fr / 1fr 1fr auto auto;
+
+      @media (max-width: 576px) {
+        grid-template: none;
+      }
+    }
+
+    .action {
+      justify-content: stretch;
+    }
+
     .type {
       display: grid;
       align-items: center;

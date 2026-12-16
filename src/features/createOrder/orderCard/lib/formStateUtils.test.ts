@@ -25,6 +25,8 @@ const parseDate = (s: string): Date => {
 
 const makeCard = (id: string, platform: number = 1): IPostChannel => ({
   id,
+  channel_id: `channel-${id}`,
+  format: 1,
   avatar: "",
   name: "",
   category: "",

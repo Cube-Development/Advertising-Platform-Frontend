@@ -1,10 +1,12 @@
 import {
+  advProjectsAPI,
   ENUM_AGENCY_PROJECT_STATUS,
   ENUM_AGENCY_PROJECT_TYPES,
   ENUM_PROJECT_TYPES,
   ENUM_MANAGER_PROJECT_STATUS,
   ENUM_MANAGER_PROJECT_TYPES,
   ICreatePostForm,
+  isOrderFormatUnavailable,
   useApproveProjectMutation,
   useCreateOrderDatesMutation,
   useCreateOrderPricesMutation,
@@ -29,8 +31,20 @@ import {
   selectPromocode,
   useCreatePaymentProjectMutation,
 } from "@entities/wallet";
+import { CREATE_PROJECT_AMOUNT, CREATE_PROJECT_DATES } from "@shared/api";
 import { useAppDispatch } from "@shared/hooks";
 import { useStore } from "react-redux";
+
+export interface IPaymentOptions {
+  skipSaveNavigate?: boolean;
+  /** Оплату отклонили из-за заказа с удалённым форматом: вернуть пользователя к датам */
+  onFormatUnavailable?: () => void;
+}
+
+// Ошибки, о которых тост уже показан внутри шага: общий тост не нужен
+const SAVE_PROJECT_ERROR = "Error: Save project";
+const FORMAT_UNAVAILABLE_ERROR = "Error: Order format unavailable";
+const SILENT_ERRORS = [SAVE_PROJECT_ERROR, FORMAT_UNAVAILABLE_ERROR];
 
 export const useOnSubmitPayment = () => {
   const [isLoading, setIsLoading] = useState<boolean>(false);
@@ -56,7 +70,7 @@ export const useOnSubmitPayment = () => {
     projectId: string,
     role: ENUM_ROLES,
     saveOnly?: boolean,
-    options?: { skipSaveNavigate?: boolean },
+    options?: IPaymentOptions,
   ): Promise<boolean> => {
     try {
       setIsLoading(true);
@@ -83,13 +97,18 @@ export const useOnSubmitPayment = () => {
         await handleSaveProject(projectId, options?.skipSaveNavigate);
       } else {
         // Оплата или подтверждение
-        await handleProjectPayment(projectId, role, formData?.wallet_type);
+        await handleProjectPayment(
+          projectId,
+          role,
+          formData?.wallet_type,
+          options?.onFormatUnavailable,
+        );
       }
       return true;
     } catch (error) {
-      const isSaveError =
-        error instanceof Error && error.message === "Error: Save project";
-      if (!isSaveError) {
+      const isSilentError =
+        error instanceof Error && SILENT_ERRORS.includes(error.message);
+      if (!isSilentError) {
         toast({
           variant: "error",
           title: t("toasts.create_order.post.error"),
@@ -152,6 +171,7 @@ export const useOnSubmitPayment = () => {
     projectId: string,
     role: ENUM_ROLES,
     wallet_type?: ENUM_WALLETS_TYPE,
+    onFormatUnavailable?: () => void,
   ) => {
     // Код другой корзины (общей или другого проекта) в оплату не уходит
     const { code: promocode } = selectPromocode(projectId)(store.getState());
@@ -188,6 +208,23 @@ export const useOnSubmitPayment = () => {
         navigate(ENUM_PATHS.ORDERS);
       }
     } catch (err: unknown) {
+      // Блогер удалил формат после загрузки экрана: деньги не списаны, промокод
+      // остаётся. Обновляем заказы (появится format_unavailable) и сумму
+      if (isOrderFormatUnavailable(err)) {
+        dispatch(
+          advProjectsAPI.util.invalidateTags([
+            CREATE_PROJECT_DATES,
+            CREATE_PROJECT_AMOUNT,
+          ]),
+        );
+        toast({
+          variant: "error",
+          title: t("toasts.create_order.format_unavailable"),
+        });
+        onFormatUnavailable?.();
+        throw new Error(FORMAT_UNAVAILABLE_ERROR);
+      }
+
       const error = err as { data?: { message?: string } };
       const promocodeError = getPromocodeError(error?.data?.message);
       // Промокод стал недоступен между предпросмотром и оплатой — деньги не списаны, убираем код
@@ -226,7 +263,7 @@ export const useOnSubmitPayment = () => {
         variant: "error",
         title: t("toasts.create_order.save.error"),
       });
-      throw new Error("Error: Save project");
+      throw new Error(SAVE_PROJECT_ERROR);
     }
   };
 

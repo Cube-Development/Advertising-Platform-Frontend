@@ -11,13 +11,14 @@ import {
 } from "@shared/utils";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
+import { IPaymentOptions } from "./useOnSubmitPayment";
 
 type PaymentFn = (
   formData: ICreatePostForm,
   projectId: string,
   role: ENUM_ROLES,
   saveOnly?: boolean,
-  options?: { skipSaveNavigate?: boolean },
+  options?: IPaymentOptions,
 ) => Promise<boolean>;
 
 interface Props {
