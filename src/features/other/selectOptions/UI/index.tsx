@@ -16,6 +16,8 @@ interface SelectOptionsProps extends MultiSelectProps {
   typeParameter: string;
   /** Компактные чипы выбранных значений (каталог) */
   showSelectedChips?: boolean;
+  /** Подпись чипа, если она короче названия в списке; полное название — в title */
+  chipName?: (option: IOption) => string;
 }
 
 export const SelectOptions: FC<SelectOptionsProps> = ({
@@ -34,6 +36,7 @@ export const SelectOptions: FC<SelectOptionsProps> = ({
   searchable = false,
   disabled = false,
   showSelectedChips = false,
+  chipName,
 }) => {
   const { t } = useTranslation();
   const allText = t(textData!, { returnObjects: true }) as ISelectOption;
@@ -100,7 +103,9 @@ export const SelectOptions: FC<SelectOptionsProps> = ({
                 aria-label={`${t("components.select.clear")}: ${option.name}`}
                 onClick={() => handleRemoveChip(option.id)}
               >
-                <span className={styles.chip__label}>{option.name}</span>
+                <span className={styles.chip__label}>
+                  {chipName ? chipName(option) : option.name}
+                </span>
                 <X size={10} strokeWidth={2.5} className={styles.chip__icon} />
               </button>
             ))}

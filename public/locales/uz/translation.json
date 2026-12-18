@@ -2314,6 +2314,11 @@
       "text": "",
       "default_value": "Tanlanmagan"
     },
+    "format": {
+      "title": "Joylashtirish formati:",
+      "text": "Tanlangan barcha formatlarga ega kanallar ko'rsatiladi",
+      "default_value": "Tanlanmagan"
+    },
     "sex": {
       "title": "Jins:",
       "text": "",

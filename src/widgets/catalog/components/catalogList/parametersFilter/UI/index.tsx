@@ -41,6 +41,7 @@ import {
 } from "@shared/ui";
 import { AiChatFilter } from "@widgets/catalog/components/ai-chat-filter";
 import { applyAiFilter } from "../../../../model";
+import { CatalogFormatFilter } from "../../../catalogFormatFilter";
 import { Loader } from "lucide-react";
 import { FC, useEffect, useRef, useState } from "react";
 import { useForm, UseFormReset, UseFormSetValue } from "react-hook-form";
@@ -390,6 +391,10 @@ export const ParametersFilter: FC<ParametersFilterProps> = ({
                       isRow={true}
                       defaultValue={formState?.filter?.age}
                       showSelectedChips
+                    />
+                    <CatalogFormatFilter
+                      formState={formState}
+                      setValue={setValue}
                     />
                   </>
                 ) : (

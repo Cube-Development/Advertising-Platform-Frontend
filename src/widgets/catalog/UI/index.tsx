@@ -9,6 +9,7 @@ import {
   getCatalogReq,
   ICart,
   ICatalogChannel,
+  ICatalogFilter,
   setFormState,
   sortingFilter,
   sortingTypes,
@@ -99,6 +100,7 @@ export const CatalogBlock: FC = () => {
         age: [],
         language: [],
         region: [],
+        format: [],
       },
       sort: savedFormState?.sort || sortingTypes[0].type,
     },
@@ -116,6 +118,18 @@ export const CatalogBlock: FC = () => {
   const setValueWithPage: UseFormSetValue<getCatalogReq> = (name, value) => {
     if (name === "filter" || name === "sort" || name === "search_string") {
       setValue("page", 1);
+    }
+    // У каждой платформы свои id форматов: сбрасываем их в том же setValue, иначе
+    // ушёл бы лишний запрос с форматами прежней платформы (пустая выдача)
+    if (name === "filter") {
+      const filter = value as ICatalogFilter;
+      if (
+        filter?.platform !== formState.filter?.platform &&
+        filter?.format?.length
+      ) {
+        setValue("filter", { ...filter, format: [] });
+        return;
+      }
     }
     setValue(name, value);
   };
@@ -144,9 +158,15 @@ export const CatalogBlock: FC = () => {
     },
   );
 
+  // /sample/public фильтр по форматам не поддерживает; выбор мог остаться в
+  // сохранённом состоянии каталога после выхода из аккаунта
+  const publicFilter = { ...formState.filter };
+  delete publicFilter.format;
+
   const publicCatalogQuery = useGetCatalogQuery(
     {
       ...formState,
+      filter: publicFilter,
       language: language?.id || USER_LANGUAGES_LIST[0].id,
       guest_id: guestId,
     },
@@ -165,7 +185,10 @@ export const CatalogBlock: FC = () => {
     : projectId
       ? managerCatalogQuery
       : authCatalogQuery;
-  useCatalogQueryEvent(shownCatalogQuery, formState);
+  useCatalogQueryEvent(
+    shownCatalogQuery,
+    !isAuth ? { ...formState, filter: publicFilter } : formState,
+  );
 
   const {
     data: catalogManagerPublic,

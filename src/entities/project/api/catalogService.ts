@@ -30,6 +30,11 @@ export interface ICatalogFilter {
   female?: number;
   language?: number[];
   region?: number[];
+  /**
+   * id форматов размещения (`/content/channel/formats` той же платформы):
+   * канал должен иметь все. Только для `/sample/`, `null` бэкенд отвергает 422
+   */
+  format?: number[];
 }
 
 export interface getAIParametersReq {

@@ -32,6 +32,7 @@ import { FC, useEffect, useRef, useState } from "react";
 import { useForm, UseFormReset, UseFormSetValue } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { AiChatFilter } from "../../ai-chat-filter";
+import { CatalogFormatFilter } from "../../catalogFormatFilter";
 import { applyAiFilter } from "../../../model";
 import styles from "./styles.module.scss";
 import recomAnimation from "/animated/recom_lottie.gif";
@@ -379,6 +380,7 @@ export const CatalogSearch: FC<CatalogSearchProps> = ({
                 isRow={true}
                 showSelectedChips
               />
+              <CatalogFormatFilter formState={formState} setValue={setValue} />
             </>
           ) : (
             <AiChatFilter handleFind={handleAiFind} />
