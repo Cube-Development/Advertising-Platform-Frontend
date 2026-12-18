@@ -188,3 +188,23 @@ export const cleanExpiredDates = (
 
   return { cleanedOrders, hasChanges };
 };
+
+/**
+ * Убрать даты заказов, которых больше нет в проекте (заказ удалён на бэке).
+ * Иначе шаг дат сравнивает число карточек и записей и не пускает дальше,
+ * а POST /order/dates уходит с несуществующим заказом.
+ */
+export const pruneRemovedOrders = (
+  datetime: ICreateDate,
+  orderIds: string[],
+): { datetime: ICreateDate; hasChanges: boolean } => {
+  const ids = new Set(orderIds);
+  const orders = (datetime?.orders || []).filter(
+    (item) => !!item.order_id && ids.has(item.order_id),
+  );
+  const hasChanges = orders.length !== (datetime?.orders || []).length;
+  return {
+    datetime: hasChanges ? { ...datetime, orders } : datetime,
+    hasChanges,
+  };
+};

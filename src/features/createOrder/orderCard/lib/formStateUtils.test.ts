@@ -5,6 +5,7 @@ import {
   buildDatetimeAfterTimeChange,
   buildDatetimeAfterDateChange,
   cleanExpiredDates,
+  pruneRemovedOrders,
   resetAllTimes,
   resetAllDates,
 } from "./formStateUtils";
@@ -416,5 +417,42 @@ describe("resetAllDates", () => {
     expect(result.orders[1].date_to).toBeUndefined();
     expect(result.orders[1].time_from).toBe("14:00");
     expect(result.orders[1].time_to).toBe("16:00");
+  });
+});
+
+describe("pruneRemovedOrders", () => {
+  const datetime: ICreateDate = {
+    project_id: "project-1",
+    orders: [
+      {
+        order_id: "a",
+        date: "20.12.2026",
+        time_from: "10:00",
+        time_to: "12:00",
+      },
+      {
+        order_id: "b",
+        date: "21.12.2026",
+        time_from: "12:00",
+        time_to: "14:00",
+      },
+    ],
+  };
+
+  it("даты удалённого заказа убираются, остальные сохраняются", () => {
+    const result = pruneRemovedOrders(datetime, ["b"]);
+
+    expect(result.hasChanges).toBe(true);
+    expect(result.datetime).toEqual({
+      project_id: "project-1",
+      orders: [datetime.orders[1]],
+    });
+  });
+
+  it("все заказы на месте — тот же объект, без изменений", () => {
+    const result = pruneRemovedOrders(datetime, ["a", "b", "c"]);
+
+    expect(result.hasChanges).toBe(false);
+    expect(result.datetime).toBe(datetime);
   });
 });

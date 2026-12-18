@@ -22,6 +22,7 @@ import {
   ICreateOrderBlur,
   useResetDatetimeQuery,
   useResetOrderDatetime,
+  useSyncOrderDates,
 } from "@widgets/createOrder/model";
 import { ENUM_ROLES } from "@entities/user";
 
@@ -82,6 +83,9 @@ export const CreateOrderDatetime: FC<CreateOrderDatetimeProps> = ({
       });
     }
   }, []);
+
+  // ---------- Заказ исчез после перезапроса: убрать его даты ----------
+  useSyncOrderDates({ cards, getValues, setValue });
 
   const handleCheckDatetimes = () => {
     const form: ICreatePostForm = getValues();

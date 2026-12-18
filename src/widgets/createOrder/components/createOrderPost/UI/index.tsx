@@ -59,6 +59,7 @@ import {
   getPostFormats,
   useGetUniquePosts,
   useGetUniversalPosts,
+  useSyncPostsWithCards,
 } from "../model";
 import styles from "./styles.module.scss";
 
@@ -122,6 +123,10 @@ export const CreateOrderPost: FC<CreateOrderPostProps> = ({
     setValue("posts", getFormUniversalPost(cards));
     setValue("multiposts", getFormUniquePosts(cards));
   }, []);
+
+  // Заказы перезапросили (смена формата, удалённый заказ): посты формы и
+  // выбор на шаге — под новый список, не теряя введённое
+  useSyncPostsWithCards({ cards, getValues, setValue });
 
   const {
     data: uniquePosts,

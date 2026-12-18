@@ -54,6 +54,9 @@ export const useGetUniquePosts = ({ form, posts, skip }: Props) => {
   );
   const isMultiPost = useMemo(() => !!orders.length, [orders]);
   const postsHydrationKey = getPostsHydrationKey(posts);
+  // Как в useGetUniversalPosts: не перезагружаем с бэка на каждое изменение
+  // числа постов формы — иначе затираются введённые, но не отправленные правки
+  const hasFormMultiposts = !!form?.multiposts?.length;
 
   useEffect(() => {
     if (skip) {
@@ -140,7 +143,7 @@ export const useGetUniquePosts = ({ form, posts, skip }: Props) => {
         process();
       }
     }
-  }, [postsHydrationKey, form?.multiposts?.length, skip]);
+  }, [postsHydrationKey, hasFormMultiposts, skip]);
 
   return { data: processedPosts, isLoading, isMultiPost };
 };

@@ -25,6 +25,10 @@ export const useGetUniversalPosts = ({ form, posts, skip }: Props) => {
     [posts],
   );
   const postsHydrationKey = getPostsHydrationKey(posts);
+  // Подтягиваем посты с бэка, когда в форме появились слоты (маунт) или
+  // пришли новые посты. Не на каждое изменение числа слотов: после смены
+  // формата слоты пересобираются, и повторная загрузка затёрла бы введённое
+  const hasFormPosts = !!form?.posts?.length;
 
   useEffect(() => {
     if (skip) {
@@ -110,7 +114,7 @@ export const useGetUniversalPosts = ({ form, posts, skip }: Props) => {
         process();
       }
     }
-  }, [postsHydrationKey, form?.posts?.length, skip]);
+  }, [postsHydrationKey, hasFormPosts, skip]);
 
   return { data: processedPosts, isLoading };
 };

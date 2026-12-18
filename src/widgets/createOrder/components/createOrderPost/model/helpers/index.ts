@@ -6,3 +6,4 @@ export * from "./getPlatformIds";
 export * from "./checkPosts";
 export * from "./encodeTelegramCollectStart";
 export * from "./getPostsHydrationKey";
+export * from "./syncFormPosts";
