@@ -2316,7 +2316,7 @@
     },
     "format": {
       "title": "Joylashtirish formati:",
-      "text": "Tanlangan barcha formatlarga ega kanallar ko'rsatiladi",
+      "text": "",
       "default_value": "Tanlanmagan"
     },
     "sex": {

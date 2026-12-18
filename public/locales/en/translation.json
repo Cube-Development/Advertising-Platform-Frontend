@@ -2316,7 +2316,7 @@
     },
     "format": {
       "title": "Placement format:",
-      "text": "Shows channels that have all the selected formats",
+      "text": "",
       "default_value": "Not selected"
     },
     "sex": {
